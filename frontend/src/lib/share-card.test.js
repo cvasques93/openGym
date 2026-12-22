@@ -219,3 +219,23 @@ describe('additional share layouts', () => {
     }
   })
 })
+
+describe('compact workout overlays', () => {
+  const model = shareCardModel(workout(), { unit: 'kg', nameOf })
+  for (const overlay of ['line', 'giant', 'grid', 'best']) {
+    it(overlay + ' respects hidden elements and keeps stickers transparent', () => {
+      const result = layoutShareCard(model, { template: 'sticker', overlay, measure, show: shownElements(['title', 'volume', 'logo', 'map']) })
+      expect(result.transparent).toBe(true)
+      expect(result.items.some(i => ['photo', 'scrim', 'bg', 'brand', 'map'].includes(i.kind))).toBe(false)
+      expect(result.items.some(i => i.text === model.title || i.text === 'Volume')).toBe(false)
+    })
+    it(overlay + ' moves within the safe area of a story', () => {
+      const draw = position => layoutShareCard(model, { template: 'photo', format: 'story', overlay, position, measure, photo: true })
+      const top = draw(0).items.find(i => i.kind === 'scrim')
+      const bottom = draw(1).items.find(i => i.kind === 'scrim')
+      expect(top.y).toBe(SHARE_FORMATS.story.top)
+      expect(bottom.y).toBeGreaterThan(top.y)
+      expect(bottom.y + bottom.h).toBe(SHARE_FORMATS.story.height - SHARE_FORMATS.story.bottom)
+    })
+  }
+})

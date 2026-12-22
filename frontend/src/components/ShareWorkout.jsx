@@ -26,7 +26,7 @@ import { viewAspect, CARD_FONT } from '../lib/workout-card.js'
 import { BRAND } from '../lib/card-draw.js'
 import {
   shareCardModel, layoutShareCard, drawShareCard, sharePalette, customPalette, pickedColor, shownElements, panBy, zoomTo, shadeFor,
-  SHARE_TEMPLATES, SHARE_LOOKS, SHARE_FORMATS, SHARE_FORMAT_IDS, SHARE_BG_PRESETS, SHARE_INK_PRESETS, SHARE_HI_PRESETS, ZOOM_MAX,
+  OVERLAYS, SHARE_TEMPLATES, SHARE_LOOKS, SHARE_FORMATS, SHARE_FORMAT_IDS, SHARE_BG_PRESETS, SHARE_INK_PRESETS, SHARE_HI_PRESETS, ZOOM_MAX,
 } from '../lib/share-card.js'
 import { fullWorkoutSets } from '../lib/share-full.ts'
 import { savedEntryRecords, liveRecordsOn } from '../lib/set-records.js'
@@ -46,6 +46,7 @@ export function readSharePref() {
   try {
     const v = JSON.parse(localStorage.getItem(PREF) || '{}')
     return {
+      overlay: OVERLAYS.includes(v.overlay) ? v.overlay : 'original',
       finish: FINISHES.includes(v.finish) ? v.finish : 'Flow',
       template: SHARE_TEMPLATES.includes(v.template) ? v.template : 'classic',
       format: SHARE_FORMAT_IDS.includes(v.format) ? v.format : 'story',
@@ -54,7 +55,7 @@ export function readSharePref() {
       // Warm-ups on the Full workout picture (#1698): off unless switched on, kept on this device.
       warmups: v.warmups === true,
     }
-  } catch (e) { return { finish: 'Flow', template: 'classic', format: 'story', look: 'dark', bg: 'auto', ink: 'auto', hi: 'auto', warmups: false } }
+  } catch (e) { return { overlay: 'original', finish: 'Flow', template: 'classic', format: 'story', look: 'dark', bg: 'auto', ink: 'auto', hi: 'auto', warmups: false } }
 }
 
 // The swatches of one colour row: what each preset is called and what it shows.
@@ -145,6 +146,7 @@ export default function ShareWorkout({ w, close }) {
   const st = useStore(s => s.S)
   const update = useStore(s => s.update)
   const [pref, setPref] = useState(readSharePref)
+  const [position, setPosition] = useState(1)
   const [photo, setPhoto] = useState(null)       // { image, width, height, shade, key }
   const [pan, setPan] = useState({ x: 0, y: 0, zoom: 1 })
   const [body, setBody] = useState(null)
@@ -192,7 +194,7 @@ export default function ShareWorkout({ w, close }) {
     if (!ctx) return null
     const measure = (text, weight, size) => { ctx.font = `${weight} ${size}px ${CARD_FONT}`; return ctx.measureText(String(text)).width }
     const layout = layoutShareCard(model, {
-      template: pref.template, format: pref.format, show, measure, rtl: isRtl(),
+      template: pref.template, format: pref.format, overlay: pref.overlay, position, show, measure, rtl: isRtl(),
       map: shape ? { aspect: viewAspect(shape.front) } : null, photo: !!photo, full,
     })
     const cut = (layout.left || []).join(',')
@@ -324,6 +326,25 @@ export default function ShareWorkout({ w, close }) {
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel} />
     </div>
 
+    {(sticker || pref.template === 'photo') && <>
+      <div className="overlay-strip" role="group" aria-label={pt ? 'Composição' : 'Layout'}>
+        {[
+          ['original', 'Original', 'M8 9h24 M8 15h15 M8 28h10 M23 28h10 M38 28h10 M8 36h40 M8 43h32 M8 50h18'],
+          ['line', pt ? 'Faixa' : 'Strip', 'M6 22h24 M6 27h14 M6 37h11 M22 37h11 M38 37h11 M6 43h7 M22 43h7 M38 43h7'],
+          ['giant', pt ? 'Gigante' : 'Giant', 'M17 12h22 M7 24h42 M7 29h42 M7 34h42 M18 41h20 M12 52h12 M32 52h12'],
+          ['grid', pt ? 'Grade' : 'Grid', 'M7 10h26 M7 23h16 M33 23h16 M7 30h9 M33 30h9 M7 43h16 M33 43h16 M7 50h9 M33 50h9'],
+          ['best', pt ? 'Cargas' : 'Best sets', 'M7 9h25 M7 20h21 M38 20h11 M7 27h16 M38 27h11 M7 34h24 M38 34h11 M7 41h19 M38 41h11 M7 52h42'],
+        ].map(([id, name, path]) => <button key={id} type="button" aria-pressed={pref.overlay === id}
+          onClick={() => set({ overlay: id })}>
+          <svg aria-hidden="true" viewBox="0 0 56 62"><path d={path} fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" /></svg>
+          {name}
+        </button>)}
+      </div>
+      {pref.template === 'photo' && pref.overlay !== 'original' && <div className="sharew-zoom">
+        <span className="small">{pt ? 'Posição' : 'Position'}</span>
+        <Slider value={position} min={0} max={1} step={0.01} onChange={setPosition} ariaLabel={pt ? 'Posição vertical' : 'Vertical position'} />
+      </div>}
+    </>}
     <div className="share-layouts" role="group" aria-label={t('Share workout')}>
       {[
         ['classic', t('Classic'), 'M5 5h14 M5 10h5v4H5z M14 10h5v4h-5z M5 19h14'],
@@ -430,11 +451,11 @@ export default function ShareWorkout({ w, close }) {
 }
 
 // Kept for a test that wants a picture without the sheet: the card for a template as a PNG blob.
-export async function shareCardPng(model, { template, format, look, show, finish = 'Flow', photo = null, body = null, acc = '#a3e635', bg = 'auto', ink = 'auto', hi = 'auto', full = null }) {
+export async function shareCardPng(model, { template, format, look, show, overlay = 'original', position = 1, finish = 'Flow', photo = null, body = null, acc = '#a3e635', bg = 'auto', ink = 'auto', hi = 'auto', full = null }) {
   const probe = makeCanvas(1, 1, CARD_FONT)
   if (!probe) return null
   const shape = body && model.levels ? body : null
-  const layout = layoutShareCard(model, { template, format, show, measure: probe.measure, rtl: isRtl(), map: shape ? { aspect: viewAspect(shape.front) } : null, photo: !!photo, full })
+  const layout = layoutShareCard(model, { template, format, overlay, position, show, measure: probe.measure, rtl: isRtl(), map: shape ? { aspect: viewAspect(shape.front) } : null, photo: !!photo, full })
   const c = makeCanvas(layout.width, layout.height, CARD_FONT)
   if (!c) return null
   drawShareCard(c.ctx, layout, paletteOf({ template, look, bg, ink, hi }, acc), { finish, map: shape ? { body: shape, levels: model.levels } : null, photo })
