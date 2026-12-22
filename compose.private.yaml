@@ -1,0 +1,30 @@
+name: opengym-private
+services:
+  api:
+    build:
+      context: ./api
+      target: default
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      DEFAULT_LANG: pt-BR
+      RP_ID: ${GYM_HOST:?Set GYM_HOST}
+      ORIGIN: ${GYM_ORIGIN:?Set GYM_ORIGIN}
+      PASSWORD_LOGIN: "1"
+      ALLOW_GUEST: "0"
+      INVITE_ONLY: ${GYM_INVITES:-1}
+      FIRST_USER_ADMIN: ${GYM_FIRST:-0}
+    volumes:
+      - ./data-private:/data
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${GYM_BIND:-127.0.0.1}:8080:80"
