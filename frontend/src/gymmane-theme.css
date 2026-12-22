@@ -1,8 +1,8 @@
 /* openGym visual theme — inspired by the restrained materials and typography of iOS. */
 :root {
-  --bg: #101113;
+  --bg: #07080a;
   --bg-el: #17181b;
-  --surface: #1d1f23;
+  --surface: #191b20;
   --surface-2: #292c31;
   --surface-3: #35383e;
   --surface-raised: #292c31;
@@ -115,7 +115,7 @@ body, button, input, select, textarea {
   border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--acc) 11%, var(--surface-2));
   box-shadow: inset 0 0 0 1px var(--acc-line);
-  padding: 16px;
+  padding: clamp(10px, 3vw, 16px);
 }
 
 .gym-home .workout-overview .today-row .ttl {
@@ -133,8 +133,6 @@ body, button, input, select, textarea {
 
 /* Floating tab bar with an opaque fallback for browsers without backdrop blur. */
 #tabbar {
-  left: 50%;
-  right: auto;
   inset-inline: auto;
   left: 50%;
   right: auto;
@@ -221,4 +219,85 @@ body, button, input, select, textarea {
   .gym-home > .arr:empty { display: none; }
   .gym-home > .hdr, .gym-home > .workout-overview,
   .gym-home > .arr > .card, .gym-home > .fold { margin: 0; }
+}
+
+/* The date precedes the large title, with the action aligned to the title. */
+.gym-home .hdr > div:first-of-type { display: flex; flex-direction: column; min-width: 0; }
+.gym-home .hdr .sub {
+  order: -1;
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  margin: 0 0 5px;
+  letter-spacing: .02em;
+}
+.gym-home .hdr .sub::first-letter { text-transform: uppercase; }
+.gym-home .hdr > .iconbtn { width: 42px; height: 42px; }
+.gym-home .wkleft {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 14px;
+  margin: 0 0 12px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--sep-op);
+  color: var(--label);
+}
+.goal-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  color: var(--acc-ink);
+}
+.goal-ring svg:first-child { position: absolute; width: 100%; height: 100%; }
+.goal-ring .icn { font-size: 1.3rem; }
+.goal-caption { font-size: var(--fs-title3); font-weight: 650; letter-spacing: -.025em; line-height: 1.2; }
+.week-controls { gap: 8px; margin-bottom: 6px; }
+.week-controls .iconbtn { background: var(--surface-2); color: var(--label); }
+.week-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--label);
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+}
+.week-title .icn { font-size: .75rem; color: var(--acc-ink); }
+.gym-home .wday { min-width: 0; border-radius: 16px; }
+.gym-home .wday .num {
+  display: grid;
+  place-items: center;
+  width: min(100%, 31px);
+  min-height: 31px;
+  margin: 4px auto;
+  font-weight: 600;
+  border-radius: 50%;
+}
+.gym-home .wday[data-trained]:not(.today) .num {
+  box-shadow: inset 0 0 0 2px var(--acc);
+  color: var(--acc-ink);
+}
+.gym-home .today-row .tag.acc {
+  padding: 8px 14px;
+  font-weight: 650;
+  color: var(--on-acc);
+  background: var(--acc);
+}
+#tabbar button:not(.start) { border-radius: 20px; }
+#tabbar button.on:not(.start) { background: var(--acc-soft); }
+#tabbar button.on .tab-ic { background: transparent; }
+#tabbar button > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+#tabbar button.start .cir { width: 46px; }
+@media (max-width: 380px) {
+  .gym-home .workout-overview { padding-inline: 12px; }
+  .gym-home .workout-overview .week { gap: 1px; }
+  .gym-home .today-row .tag.acc { padding: 6px 9px; }
+  #tabbar { width: calc(100% - 12px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gym-home .today-row, #tabbar button { transition: transform .16s ease-out, background-color .16s ease-out; }
+  .gym-home .today-row:active, #tabbar button:not(.start):active { transform: scale(.97); }
 }

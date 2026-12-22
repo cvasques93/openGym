@@ -97,7 +97,7 @@ export default function Home() {
     // A day off with a note (#261) reads as excused, not as a plan that went by.
     // Activities (blue) and recovery sessions (teal) match the month calendar (sheets.jsx).
     const dot = done ? ' done' : dayNoteOf(S, iso) ? ' noted' : actDays.has(iso) ? ' sport' : recDays.has(iso) ? ' recov' : ovr && eff ? ' ovr' : eff ? ' plan' : ''
-    strip.push(<div key={i} className={'wday' + (iso === todayISO() ? ' today' : '')} {...tappable(() => dayOverrideSheet(iso))}>
+    strip.push(<div key={i} className={'wday' + (iso === todayISO() ? ' today' : '')} data-trained={done || undefined} aria-current={iso === todayISO() ? 'date' : undefined} {...tappable(() => dayOverrideSheet(iso))}>
       <div className="lbl">{t(DAYS[d.getDay()])}</div><div className="num">{d.getDate()}</div><div className={'dot' + dot} /></div>)
   }
   const wkEnd = new Date(wkStart); wkEnd.setDate(wkStart.getDate() + 6)
@@ -167,6 +167,17 @@ export default function Home() {
     <TrainerNotice />
 
     <div className="card workout-overview">
+      {left && (rotating || weekOffset === 0) && <div className={'small dim wkleft' + (left.left > 0 ? '' : ' done')}>
+        <span className="goal-ring" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" strokeWidth="5">
+            <circle cx="24" cy="24" r="20" stroke="var(--acc-soft)" />
+            {left.left < left.of && <circle cx="24" cy="24" r="20" stroke="var(--acc)" strokeLinecap="round"
+              pathLength="100" strokeDasharray={100 * (1 - left.left / left.of) + ' 100'} transform="rotate(-90 24 24)" />}
+          </svg>
+          <Icon name={left.left ? 'dumbbell' : 'checkCircle'} />
+        </span>
+        <span className="goal-caption">{left.left > 0 ? tn('{0} of {1} left this week', '{0} of {1} left this week', left.left, left.of) : t('All done this week. Nice.')}</span>
+      </div>}
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
       {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
       {/* A coach week runs by order, not by weekday, so its progress row stands in for the
@@ -176,17 +187,14 @@ export default function Home() {
         {t('No rotation yet. Add routines to it in Plan.')}
         <div style={{ marginTop: 10 }}><Button size="sm" variant="tinted" onClick={() => nav('/plan')}>{t('Set up in Plan')}</Button></div>
       </div>) : <>
-        <div className="row between" style={{ marginBottom: 8 }}>
+        <div className="row between week-controls">
           <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 'var(--fs-subhead)' }} onClick={() => setWeekOffset(w => w - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
-          <div className="small muted" style={{ fontWeight: 500 }}>{wkLabel}</div>
+          <button type="button" className="week-title" onClick={() => weekOffset ? setWeekOffset(0) : calendarSheet()}
+            aria-label={weekOffset ? wkLabel + ' · ' + t('This week') : wkLabel}>{wkLabel}<Icon name="chevronDown" /></button>
           <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 'var(--fs-subhead)' }} onClick={() => setWeekOffset(w => w + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
         </div>
         <div className="week">{strip}</div>
       </>}
-      {/* The week's plan as a countdown (#753, lib/week-left.js): "2 of 4 left this week". */}
-      {left && <div className={'small dim wkleft' + (left.left > 0 ? '' : ' done')}>
-        {left.left > 0 ? tn('{0} of {1} left this week', '{0} of {1} left this week', left.left, left.of) : t('All done this week. Nice.')}
-      </div>}
       {/* Once today's session is logged the row stops asking for it. The week strip already
           knew (its dot goes 'done'); this row did not, so a finished day kept showing the
           routine name behind a green Start tag and read as still outstanding (issue #4).
