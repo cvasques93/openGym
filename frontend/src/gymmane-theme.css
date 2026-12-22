@@ -131,69 +131,75 @@ body, button, input, select, textarea {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
 }
 
-/* Floating tab bar with an opaque fallback for browsers without backdrop blur. */
+/* Floating glass capsule. Keep the opaque material where blur is unavailable. */
 #tabbar {
+  --dock-tint: rgba(27, 29, 35, .58);
+  --dock-edge: rgba(255, 255, 255, .19);
+  --dock-glint: rgba(255, 255, 255, .28);
+  --dock-shadow: rgba(0, 0, 0, .48);
+  --dock-sheen: linear-gradient(165deg, rgba(255,255,255,.13), transparent 46%, rgba(255,255,255,.04));
   inset-inline: auto;
   left: 50%;
-  right: auto;
   bottom: calc(10px + var(--sab, 0px));
   width: min(520px, calc(100% - 24px));
   transform: translateX(-50%);
-  padding: 8px 6px;
-  border: 1px solid var(--sep-op);
-  border-radius: 26px;
-  background: var(--glass);
-  box-shadow: 0 12px 36px -12px rgba(0, 0, 0, .5), inset 0 1px 0 var(--sep-op);
+  padding: 6px 9px;
+  align-items: stretch;
+  border: 1px solid var(--dock-edge);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--dock-glint), inset 0 -1px 0 var(--sep-op),
+              0 10px 28px -6px var(--dock-shadow);
 }
 
 :root[data-theme="light"] #tabbar {
+  --dock-tint: rgba(250, 251, 255, .64);
+  --dock-edge: rgba(255, 255, 255, .82);
+  --dock-glint: white;
+  --dock-shadow: rgba(30, 41, 65, .24);
+}
+
+#tabbar, :root[data-theme="light"] #tabbar {
   background: var(--glass);
 }
 
 @supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
   #tabbar, :root[data-theme="light"] #tabbar {
-    background: color-mix(in srgb, var(--glass) 82%, transparent);
-    -webkit-backdrop-filter: saturate(160%) blur(24px);
-    backdrop-filter: saturate(160%) blur(24px);
+    background: var(--dock-sheen), var(--dock-tint);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
   }
 }
 
 #tabbar button {
   min-width: 0;
-  gap: 4px;
-  padding: 2px 0;
+  min-height: 52px;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 0;
   font-weight: 600;
+  border-radius: 999px;
 }
-
+#tabbar button.on:not(.start) {
+  background: var(--acc-soft);
+  box-shadow: inset 0 1px 0 var(--dock-glint), inset 0 0 0 1px var(--sep-op);
+}
 #tabbar .tab-ic {
-  width: 44px;
-  height: 30px;
+  width: 36px;
+  height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 16px;
 }
-
-#tabbar button.on .tab-ic {
-  background: var(--acc-soft);
-  box-shadow: none;
-}
-
-#tabbar button.start {
-  margin-top: 0;
-}
-
+#tabbar button.start { margin-top: 0; }
 #tabbar button.start .cir {
-  width: 42px;
-  height: 30px;
-  border-radius: 15px;
-  box-shadow: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--dock-glint);
 }
+#tabbar button.start .cir .icn { font-size: 1.25rem; }
+#tabbar button > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
 
-#tabbar button.start .cir .icn {
-  font-size: 1.25rem;
-}
-
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   #tabbar, :root[data-theme="light"] #tabbar {
     background: var(--glass);
     -webkit-backdrop-filter: none;
@@ -286,11 +292,6 @@ body, button, input, select, textarea {
   color: var(--on-acc);
   background: var(--acc);
 }
-#tabbar button:not(.start) { border-radius: 20px; }
-#tabbar button.on:not(.start) { background: var(--acc-soft); }
-#tabbar button.on .tab-ic { background: transparent; }
-#tabbar button > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
-#tabbar button.start .cir { width: 46px; }
 @media (max-width: 380px) {
   .gym-home .workout-overview { padding-inline: 12px; }
   .gym-home .workout-overview .week { gap: 1px; }
