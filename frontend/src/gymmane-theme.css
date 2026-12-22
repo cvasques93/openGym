@@ -1,40 +1,45 @@
-/* Visual direction inspired by GymMane: charcoal surfaces, copper accents and rounded type.
-   Existing theme and accent preferences remain available in Settings. */
+/* openGym visual theme — inspired by the restrained materials and typography of iOS. */
 :root {
-  --bg: #0a0a0a;
-  --bg-el: #111111;
-  --surface: #1c1c1c;
-  --surface-2: #292929;
-  --surface-3: #363636;
-  --surface-raised: #292929;
-  --label: #ffffff;
-  --label-2: #a5a5a5;
-  --label-3: #747474;
-  --label-4: #505050;
-  --label-dim: #a5a5a5;
+  --bg: #101113;
+  --bg-el: #17181b;
+  --surface: #1d1f23;
+  --surface-2: #292c31;
+  --surface-3: #35383e;
+  --surface-raised: #292c31;
+  --label: #f7f7f8;
+  --label-2: #a9acb4;
+  --label-3: #777b85;
+  --label-4: #51545c;
+  --label-dim: #a9acb4;
   --sep: rgba(255, 255, 255, .19);
-  --sep-op: rgba(255, 255, 255, .11);
-  --r-sm: 10px;
-  --r: 15px;
-  --r-lg: 20px;
-  --r-xl: 26px;
-  --r-card: 20px;
+  --sep-op: rgba(255, 255, 255, .10);
+  --raised-line: rgba(255, 255, 255, .12);
+  --r-sm: 11px;
+  --r: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-card: 22px;
+  --glass: #25272c;
+  --card-shadow: 0 8px 24px -14px rgba(0, 0, 0, .8);
 }
 
 :root[data-theme="light"] {
-  --bg: #f7f4f0;
-  --bg-el: #fffefd;
+  --bg: #f2f2f7;
+  --bg-el: #fafafd;
   --surface: #ffffff;
-  --surface-2: #ece8e3;
-  --surface-3: #e3ddd6;
+  --surface-2: #f0f0f5;
+  --surface-3: #e4e4eb;
   --surface-raised: #ffffff;
-  --label: #1a1713;
-  --label-2: #5f574f;
-  --label-3: #8a8179;
-  --label-4: #b4aaa0;
-  --label-dim: #5f574f;
-  --sep: rgba(26, 23, 19, .23);
-  --sep-op: rgba(26, 23, 19, .13);
+  --label: #19191d;
+  --label-2: #555760;
+  --label-3: #777984;
+  --label-4: #a3a5ae;
+  --label-dim: #555760;
+  --sep: rgba(60, 60, 67, .24);
+  --sep-op: rgba(60, 60, 67, .12);
+  --raised-line: rgba(60, 60, 67, .12);
+  --glass: #fafafd;
+  --card-shadow: 0 8px 24px -16px rgba(33, 35, 51, .28);
 }
 
 :root[data-accent="copper"] {
@@ -53,27 +58,48 @@
 }
 
 body, button, input, select, textarea {
-  font-family: ui-rounded, "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.hdr h1, .gym-home .big {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+
+.hdr .sub {
+  color: var(--label-2);
+  letter-spacing: -.01em;
 }
 
 .card, .item, .fold-h {
-  box-shadow: inset 0 0 0 1px var(--sep-op);
+  box-shadow: inset 0 0 0 1px var(--sep-op), var(--card-shadow);
+}
+
+.card-head-title {
+  font-weight: 650;
+  letter-spacing: -.018em;
 }
 
 .gym-home .hdr {
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  align-items: center;
 }
 
 .gym-home .hdr h1 {
-  font-weight: 750;
-  letter-spacing: -.035em;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+.gym-home .hdr > .iconbtn {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--sep-op);
 }
 
 .gym-home .workout-overview {
-  padding: 20px;
+  padding: clamp(16px, 3vw, 24px);
   background: var(--surface);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 10%, var(--surface)), var(--surface) 65%);
-  box-shadow: inset 0 0 0 1px var(--acc-line);
+  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--acc) 15%, transparent), transparent 58%), var(--surface);
+  box-shadow: inset 0 0 0 1px var(--acc-line), var(--card-shadow);
 }
 
 .gym-home .workout-overview .week {
@@ -81,37 +107,118 @@ body, button, input, select, textarea {
   padding-block: 4px;
 }
 
+.gym-home .workout-overview .wday.today {
+  background: var(--acc-soft);
+}
+
 .gym-home .workout-overview .today-row {
   border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--acc) 12%, var(--surface-2));
+  background: color-mix(in srgb, var(--acc) 11%, var(--surface-2));
   box-shadow: inset 0 0 0 1px var(--acc-line);
   padding: 16px;
 }
 
-.gym-home .workout-overview .today-row .ttl,
-.card-head-title {
+.gym-home .workout-overview .today-row .ttl {
   font-weight: 700;
+  letter-spacing: -.025em;
 }
 
 .btn.primary, .btn.tinted, .tag.acc {
   border-radius: 999px;
 }
 
+.btn.primary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+/* Floating tab bar with an opaque fallback for browsers without backdrop blur. */
 #tabbar {
-  background: var(--bg-el);
-  border-top-color: var(--sep-op);
+  left: 50%;
+  right: auto;
+  inset-inline: auto;
+  left: 50%;
+  right: auto;
+  bottom: calc(10px + var(--sab, 0px));
+  width: min(520px, calc(100% - 24px));
+  transform: translateX(-50%);
+  padding: 8px 6px;
+  border: 1px solid var(--sep-op);
+  border-radius: 26px;
+  background: var(--glass);
+  box-shadow: 0 12px 36px -12px rgba(0, 0, 0, .5), inset 0 1px 0 var(--sep-op);
 }
 
 :root[data-theme="light"] #tabbar {
-  background: var(--bg-el);
+  background: var(--glass);
+}
+
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  #tabbar, :root[data-theme="light"] #tabbar {
+    background: color-mix(in srgb, var(--glass) 82%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(24px);
+    backdrop-filter: saturate(160%) blur(24px);
+  }
+}
+
+#tabbar button {
+  min-width: 0;
+  gap: 4px;
+  padding: 2px 0;
+  font-weight: 600;
+}
+
+#tabbar .tab-ic {
+  width: 44px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
 }
 
 #tabbar button.on .tab-ic {
-  border-radius: 999px;
   background: var(--acc-soft);
-  box-shadow: 0 0 0 7px var(--acc-soft);
+  box-shadow: none;
+}
+
+#tabbar button.start {
+  margin-top: 0;
 }
 
 #tabbar button.start .cir {
-  border-radius: 20px;
+  width: 42px;
+  height: 30px;
+  border-radius: 15px;
+  box-shadow: none;
+}
+
+#tabbar button.start .cir .icn {
+  font-size: 1.25rem;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #tabbar, :root[data-theme="light"] #tabbar {
+    background: var(--glass);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --sep-op: rgba(255, 255, 255, .4); --label-2: #d4d4dc; }
+  :root[data-theme="light"] { --sep-op: rgba(26, 26, 32, .4); --label-2: #373740; }
+}
+
+@media (min-width: 1000px) {
+  .gym-home.narrow {
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .gym-home > * { grid-column: 1 / -1; min-width: 0; }
+  .gym-home > .arr, .gym-home > .fold { grid-column: auto; }
+  .gym-home > .arr:empty { display: none; }
+  .gym-home > .hdr, .gym-home > .workout-overview,
+  .gym-home > .arr > .card, .gym-home > .fold { margin: 0; }
 }
