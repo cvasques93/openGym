@@ -33,9 +33,9 @@ const render = () => { act(() => root.render(<ShareWorkout w={w} close={() => {}
 const button = (el, text) => [...el.querySelectorAll('button')].find(b => b.textContent.trim() === text)
 
 describe('ShareWorkout', () => {
-  it('offers the five templates and remembers the one picked', () => {
+  it('offers the eight templates and remembers the one picked', () => {
     const el = render()
-    for (const name of ['Classic', 'Photo', 'Lifts', 'Sticker', 'All sets']) expect(button(el, name)).toBeTruthy()
+    for (const name of ['Classic', 'Photo', 'Lifts', 'Sticker', 'All sets', 'Poster', 'Receipt', 'Anatomy']) expect(button(el, name)).toBeTruthy()
     act(() => button(el, 'Sticker').click())
     expect(readSharePref().template).toBe('sticker')
     // A sticker has no size and no page: those controls go.

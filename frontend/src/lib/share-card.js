@@ -24,7 +24,8 @@ import { isoRun } from './bidi.js'
 import { workoutCardModel, wrapText, fitSize, mapColors, drawView, drawIcon, TROPHY, FLAME, FLAME_COLOR, CARD_FONT } from './workout-card.js'
 
 // 'full' (#1698): one long picture with every set, as tall as the workout (fullLayout below).
-export const SHARE_TEMPLATES = ['classic', 'photo', 'lifts', 'sticker', 'full']
+const EDITORIAL = ['poster', 'ticket', 'atlas']
+export const SHARE_TEMPLATES = ['classic', 'photo', 'lifts', 'sticker', 'full', ...EDITORIAL]
 export const SHARE_LOOKS = ['dark', 'light', 'accent']
 // Story keeps out of Instagram's own chrome: the top 250 px (the name and the progress bars) and
 // the bottom 340 px (the reply field) stay free of anything that has to be read.
@@ -251,7 +252,7 @@ function contrastOf(a, b) {
  */
 export function customPalette(base, { template = 'classic', bg = 'auto', ink = 'auto', hi = 'auto' } = {}, acc = BRAND.green) {
   const out = { ...base }
-  const own = template === 'classic' || template === 'lifts' || template === 'full'
+  const own = template === 'classic' || template === 'lifts' || template === 'full' || EDITORIAL.includes(template)
   if (own && bg === 'clear') {
     out.bg = null
     out.surface = '#101010'
@@ -311,6 +312,7 @@ export function layoutShareCard(model, { template = 'classic', format = 'story',
   }
   items.push({ kind: 'bg', w: width, h: height })
   items.push({ kind: 'glow', x: rtl ? width * 0.1 : width * 0.9, y: F.top * 0.4, r: width * 0.95 })
+  if (EDITORIAL.includes(tpl)) return editorialLayout(ctx, items, F, tpl)
   return pageLayout(ctx, items, F, height, tpl)
 }
 
@@ -454,6 +456,80 @@ function liftRow(ctx, items, y, lift, { size, right, rightColor = 'label2', righ
 
 function moreLine(ctx, items, y, n, size) {
   return textItem(ctx, items, t('and {0} more', n), y, size, 500, 'label2')
+}
+
+// Fixed-size alternatives share the same safe margins and privacy switches.
+function editorialLayout(ctx, items, F, tpl) {
+  const { width, inner, model, stats, measure, small, rtl, show } = ctx
+  const bottom = F.height - F.bottom
+  const left = []
+  const poster = tpl === 'poster'
+  const ticket = tpl === 'ticket'
+  const size = small ? 32 : 38
+  const step = size + 24
+  const limit = bottom - (show.logo ? 94 : 0) - streakH(ctx, size)
+  const lifts = show.exercises ? model.lifts : []
+  const sep = y => items.push({ kind: 'sep', x: PAD, w: inner, y })
+  const centered = { x: width / 2, anchor: 'center' }
+  let y = F.top
+  const line = (str, max, weight, color, align = {}) => {
+    const px = fitSize(str, inner, measure, weight, max)
+    const [text] = wrapText(str, inner, s => measure(s, weight, px), 1)
+    if (text) y = textItem(ctx, items, text, y, px, weight, color, align)
+  }
+  if (show.date && model.date) line(model.date, small ? 26 : 32, 500, 'label2', poster ? centered : {})
+  if (show.title && model.title) line(model.title, small ? 54 : 70, 700, 'label', poster ? centered : {})
+  y += 20
+
+  if (poster && stats.length) {
+    const lead = stats.find(s => s.id === 'volume') || stats[0]
+    line(lead.value, small ? 124 : 174, 800, 'accText', { ...centered, num: true, track: -.035 })
+    line(lead.label, 34, 600, 'label2', centered)
+    y += 32
+    const rest = { ...ctx, stats: stats.filter(s => s !== lead) }
+    y = statRow(rest, items, y, small ? 42 : 54) + 20
+  } else if (ticket) {
+    sep(y)
+    y += 12
+    for (const stat of stats) {
+      const px = fitSize(stat.value, inner * .55, measure, 700, size + 6, 22)
+      const [label] = wrapText(stat.label, inner * .4, s => measure(s, 500, size), 1)
+      const [value] = wrapText(stat.value, inner * .55, s => measure(s, 700, px), 1)
+      textItem(ctx, items, label, y + 6, size, 500, 'label2')
+      textItem(ctx, items, value, y + size + 6 - px, px, 700, 'label', { x: ctx.end, anchor: 'end', num: true })
+      y += step
+    }
+    for (let x = PAD; x + 14 <= width - PAD; x += 26) items.push({ kind: 'sep', x, y, w: 14 })
+    y += 24
+  } else if (!poster) {
+    const statSize = small ? 42 : 52
+    if (ctx.hasMap) {
+      const available = limit - y - statRowH(ctx, statSize) - 54
+      const h = Math.min(740, available - (lifts.length ? Math.min(available * .26, step * 3) : 0))
+      if (h >= 150) y = mapItems(ctx, items, y, h) + 24
+      else left.push('map')
+    }
+    y = statRow(ctx, items, y, statSize) + 22
+  }
+  if ((poster || ticket) && ctx.hasMap) {
+    const h = Math.min(440, limit - y - (lifts.length ? step * 2 : 0) - 32)
+    if (h >= 160) y = mapItems(ctx, items, y, h) + 20
+    else left.push('map')
+  }
+  const slots = Math.max(0, Math.floor((limit - y - 8) / step))
+  const count = Math.min(MAX_LIFTS, lifts.length, Math.max(0, slots - (slots < lifts.length || lifts.length > MAX_LIFTS ? 1 : 0)))
+  for (const [i, lift] of lifts.slice(0, count).entries()) {
+    if (i) sep(y - 8)
+    const raw = ticket && lift.best ? lift.best : tn('{0} set', '{0} sets', lift.sets)
+    const [right] = wrapText(raw, inner * .46, s => measure(s, 700, size), 1)
+    liftRow(ctx, items, y, show.prs ? lift : { ...lift, pr: false }, { size, right, rightWeight: 700, rightColor: 'label' })
+    y += step
+  }
+  if (lifts.length && !count) left.push('exercises')
+  else if (count < lifts.length) moreLine(ctx, items, y, lifts.length - count, 28)
+  streakLine(ctx, items, limit, size)
+  if (show.logo) items.push({ kind: 'brand', x: PAD, y: bottom, w: inner, size: small ? 34 : 40 })
+  return { width, height: F.height, rtl, transparent: false, items, left }
 }
 
 // Classic and Lifts: the page from the top of the safe area down, the logo at its bottom. Classic

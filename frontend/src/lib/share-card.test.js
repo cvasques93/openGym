@@ -196,3 +196,26 @@ describe('joinLines', () => {
     expect(lines.every(l => !l.startsWith('·'))).toBe(true)
   })
 })
+
+describe('additional share layouts', () => {
+  const model = shareCardModel(workout(), { unit: 'kg', nameOf })
+  model.levels = { chest: 3 }
+  const render = (template, hide = []) => layoutShareCard(model, {
+    template, measure, format: 'story', show: shownElements(hide), map: { aspect: 2 },
+  }).items
+  it('centers the poster headline and respects a hidden volume', () => {
+    expect(render('poster').some(i => i.anchor === 'center' && i.num)).toBe(true)
+    expect(render('poster', ['volume']).some(i => i.text === 'Volume')).toBe(false)
+  })
+  it('pairs receipt values with a perforated rule', () => {
+    expect(render('ticket').filter(i => i.kind === 'sep' && i.w === 14).length).toBeGreaterThan(10)
+  })
+  it('puts anatomy before the numbers and respects hidden elements', () => {
+    const items = render('atlas')
+    expect(items.filter(i => i.kind === 'map')).toHaveLength(2)
+    expect(items.findIndex(i => i.kind === 'map')).toBeLessThan(items.findIndex(i => i.num))
+    for (const tpl of ['atlas', 'ticket', 'poster']) {
+      expect(render(tpl, ['map', 'logo', 'prs']).some(i => ['map', 'brand', 'trophy'].includes(i.kind))).toBe(false)
+    }
+  })
+})

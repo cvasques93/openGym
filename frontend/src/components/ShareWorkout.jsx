@@ -9,7 +9,7 @@ import { FINISHES } from '../lib/share-finish.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t, exerciseNameFor } from '../lib/i18n.js'
+import { t, exerciseNameFor, dateLocale } from '../lib/i18n.js'
 import { nameIn } from '../lib/a11y-name.js'
 import { EXIDX } from '../lib/exercises.ts'
 import { countsWarmups, workoutDay } from '../lib/history.ts'
@@ -310,6 +310,7 @@ export default function ShareWorkout({ w, close }) {
     ['streak', t('Streak'), model.streak > 0], ['hr', t('Heart rate'), !!model.hr], ['logo', t('Logo'), true],
   ].filter(e => e[2] && !(isFull && notOnFull.has(e[0])))
 
+  const pt = /^pt/i.test(dateLocale())
   const sticker = pref.template === 'sticker'
   const acc = currentAccent()
   const cutIds = leftOut ? leftOut.split(',') : []
@@ -323,11 +324,27 @@ export default function ShareWorkout({ w, close }) {
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel} />
     </div>
 
-    <Segmented className="sharew-tpl" value={pref.template} onChange={template => set({ template })}
-      options={[
-        { value: 'classic', label: t('Classic') }, { value: 'photo', label: t('Photo') },
-        { value: 'lifts', label: t('Lifts') }, { value: 'sticker', label: t('Sticker') }, { value: 'full', label: t('All sets') },
-      ]} />
+    <div className="share-layouts" role="group" aria-label={t('Share workout')}>
+      {[
+        ['classic', t('Classic'), 'M5 5h14 M5 10h5v4H5z M14 10h5v4h-5z M5 19h14'],
+        ['poster', pt ? 'Pôster' : 'Poster', 'M8 4h8 M4 8h16v8H4z M6 20h4 M14 20h4'],
+        ['ticket', pt ? 'Extrato' : 'Receipt', 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 7h8 M8 11h3 M15 11h1 M8 15h3 M15 15h1'],
+        ['atlas', pt ? 'Músculos' : 'Anatomy', 'M9 4l3 3 3-3 5 3-3 6-2-1 1 8H8l1-8-2 1-3-6z M12 7v6'],
+        ['photo', t('Photo'), 'M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M16 8h1'],
+        ['lifts', t('Lifts'), 'M3 12h18 M6 6v12 M9 8v8 M15 8v8 M18 6v12'],
+        ['sticker', t('Sticker'), 'M4 4h16v10l-6 6H4z M14 20v-6h6'],
+        ['full', t('All sets'), 'M4 5h3 M10 5h10 M4 12h3 M10 12h10 M4 19h3 M10 19h10'],
+      ].map(([id, label, path]) => <button type="button" key={id} aria-pressed={pref.template === id}
+        onClick={() => set({ template: id })}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={path} /></svg>
+        {label}
+      </button>)}
+    </div>
+    {pref.template === 'atlas' && (!model.levels || !show.map) && <p className="small muted sharew-hint" role="status">
+      {!model.levels
+        ? (pt ? 'Este treino não tem dados musculares. O cartão mostrará o resumo.' : 'No muscle data for this workout. The card will show the summary.')
+        : (pt ? 'Ative o mapa muscular nos elementos do cartão para ver as regiões treinadas.' : 'Turn on the muscle map under card elements to see trained muscles.')}
+    </p>}
     {sticker && <p className="small muted sharew-hint">{t('A see-through PNG. Lay it over a photo you already have in Instagram.')}</p>}
     {isFull && <p className="small muted sharew-hint">{t('One long picture with every set. The bigger the workout, the longer it gets.')}</p>}
 
@@ -381,10 +398,10 @@ export default function ShareWorkout({ w, close }) {
       </div>
     )}
     <div className="sharew-colors">
-      {(pref.template === 'classic' || pref.template === 'lifts' || isFull) && <ColorRow title={t('Background')} value={pref.bg} presets={SHARE_BG_PRESETS} labels={SWATCH_LABEL} named={BG_NAMED} acc={acc} onPick={bg => set({ bg })} />}
+      {(!sticker && pref.template !== 'photo') && <ColorRow title={t('Background')} value={pref.bg} presets={SHARE_BG_PRESETS} labels={SWATCH_LABEL} named={BG_NAMED} acc={acc} onPick={bg => set({ bg })} />}
       <ColorRow title={t('Text')} value={pref.ink} presets={SHARE_INK_PRESETS} labels={INK_LABEL} named={INK_NAMED} acc={acc} onPick={ink => set({ ink })} />
       <ColorRow title={t('Highlights')} value={pref.hi} presets={SHARE_HI_PRESETS} labels={HI_LABEL} named={HI_NAMED} acc={acc} onPick={hi => set({ hi })} />
-      {pref.bg === 'clear' && (pref.template === 'classic' || pref.template === 'lifts' || isFull) && <p className="small muted sharew-hint">{t('A see-through PNG: only the type, the tiles and the logo. Lay it over anything.')}</p>}
+      {pref.bg === 'clear' && (!sticker && pref.template !== 'photo') && <p className="small muted sharew-hint">{t('A see-through PNG: only the type, the tiles and the logo. Lay it over anything.')}</p>}
     </div>
 
     <div className="small muted sharew-h">{t('On the card')}</div>
