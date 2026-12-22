@@ -1,3 +1,4 @@
+import { drawFinish, drawMetric } from './share-finish.js'
 // The workout share card, redone for 1.4.5 (Sharan's idea, Discord): four templates, your own
 // photo behind the numbers, a switch per element and three export sizes. Same three steps as
 // lib/workout-card.js, so everything that decides what goes where is testable without a canvas:
@@ -388,7 +389,7 @@ function tiles(ctx, items, y) {
   const th = tileH(ctx)
   const rows = tileRows(ctx)
   const statMax = ctx.small ? 46 : rows[0] > 2 ? 54 : 62
-  const labelSize = ctx.small ? 24 : 28
+  const labelSize = ctx.small ? 26 : 30
   let i = 0
   rows.forEach((count, r) => {
     const w = (ctx.inner - gap * (count - 1)) / count
@@ -400,7 +401,7 @@ function tiles(ctx, items, y) {
       const tx = ctx.rtl ? x + w - 28 : x + 28
       const room = w - 56
       const [label] = wrapText(s.label, room, t2 => ctx.measure(t2, 500, labelSize), 1)
-      items.push({ kind: 'text', text: label, x: tx, y: ty + 24 + labelSize, size: labelSize, weight: 500, color: 'label2' })
+      items.push({ kind: 'text', text: label, x: tx, y: ty + 20 + labelSize, size: labelSize, weight: 500, color: 'label2' })
       const ic = s.icon ? Math.round(statMax * 0.8) : 0
       const icGap = ic ? 12 : 0
       const size = fitSize(s.value, room - ic - icGap, ctx.measure, 700, statMax, 20)
@@ -526,7 +527,7 @@ function pageLayout(ctx, items, F, height, tpl) {
   if (rows > 0) {
     y += listTop
     lifts.slice(0, rows).forEach((lift, i) => {
-      if (lifted && i > 0) items.push({ kind: 'sep', x: PAD, y: y - Math.round((rowH - lh(rowSize)) / 2) - 1, w: ctx.inner })
+      if (i > 0) items.push({ kind: 'sep', x: PAD, y: y - Math.round((rowH - lh(rowSize)) / 2) - 1, w: ctx.inner })
       liftRow(ctx, items, y, lift, lifted
         ? { size: rowSize, right: lift.best || '', rightColor: lift.pr ? 'accText' : 'label', rightWeight: 700 }
         : { size: rowSize, right: tn('{0} set', '{0} sets', lift.sets) })
@@ -783,7 +784,7 @@ function fullLayout(ctx, groups) {
  * Paint a layout. `colors` from sharePalette; `map` { body, levels } as for drawWorkoutCard;
  * `photo` { image, width, height, pan, shade } with a decoded bitmap of the owner's own photo.
  */
-export function drawShareCard(ctx, layout, colors, { map = null, photo = null, family = CARD_FONT } = {}) {
+export function drawShareCard(ctx, layout, colors, { map = null, photo = null, finish = 'Flow', family = CARD_FONT } = {}) {
   const { width, height, items } = layout
   const shades = mapColors({ label: colors.label, surface: colors.surface || colors.bg || '#000000', acc: colors.onAccent ? colors.label : colors.acc })
   ctx.textBaseline = 'alphabetic'
@@ -796,7 +797,8 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         ctx.fillRect(0, 0, width, height)
         break
       case 'glow': {
-        if (!colors.glow) break
+        drawFinish(ctx, width, height, colors, finish, layout.rtl)
+        if (!colors.glow || finish === 'Pure') break
         const g = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, item.r)
         g.addColorStop(0, colors.glow)
         g.addColorStop(1, 'rgba(0, 0, 0, 0)')
@@ -822,8 +824,8 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         const k = photo?.image ? (photo.shade ?? 0.7) : 0.6
         const g = ctx.createLinearGradient(0, item.y0, 0, item.y1)
         g.addColorStop(0, 'rgba(0, 0, 0, 0)')
-        g.addColorStop(0.35, `rgba(0, 0, 0, ${(0.45 * k).toFixed(3)})`)
-        g.addColorStop(1, `rgba(0, 0, 0, ${(0.62 + 0.3 * k).toFixed(3)})`)
+        g.addColorStop(0.35, `rgba(0, 0, 0, ${(0.55 * k).toFixed(3)})`)
+        g.addColorStop(1, `rgba(0, 0, 0, ${(0.68 + 0.28 * k).toFixed(3)})`)
         ctx.fillStyle = g
         ctx.fillRect(0, item.y0, width, item.y1 - item.y0)
         // A light scrim at the top too, so the logo of the app it is posted in stays readable.
@@ -840,9 +842,7 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         ctx.fill()
         break
       case 'tile':
-        ctx.fillStyle = colors.tile
-        roundRect(ctx, item.x, item.y, item.w, item.h, 32)
-        ctx.fill()
+        drawMetric(ctx, item, colors, layout.rtl, roundRect)
         break
       case 'sep':
         ctx.fillStyle = colors.sep
