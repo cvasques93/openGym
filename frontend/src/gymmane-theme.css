@@ -1,8 +1,8 @@
 /* openGym visual theme — inspired by the restrained materials and typography of iOS. */
 :root {
-  --bg: #07080a;
+  --bg: #0c0d11;
   --bg-el: #17181b;
-  --surface: #191b20;
+  --surface: #191b21;
   --surface-2: #292c31;
   --surface-3: #35383e;
   --surface-raised: #292c31;
@@ -18,13 +18,13 @@
   --r: 16px;
   --r-lg: 22px;
   --r-xl: 28px;
-  --r-card: 22px;
+  --r-card: 24px;
   --glass: #25272c;
   --card-shadow: 0 8px 24px -14px rgba(0, 0, 0, .8);
 }
 
 :root[data-theme="light"] {
-  --bg: #f2f2f7;
+  --bg: #f4f3f1;
   --bg-el: #fafafd;
   --surface: #ffffff;
   --surface-2: #f0f0f5;
@@ -98,8 +98,7 @@ body, button, input, select, textarea {
 .gym-home .workout-overview {
   padding: clamp(16px, 3vw, 24px);
   background: var(--surface);
-  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--acc) 15%, transparent), transparent 58%), var(--surface);
-  box-shadow: inset 0 0 0 1px var(--acc-line), var(--card-shadow);
+  box-shadow: inset 0 0 0 1px var(--sep-op), var(--card-shadow);
 }
 
 .gym-home .workout-overview .week {
@@ -109,18 +108,6 @@ body, button, input, select, textarea {
 
 .gym-home .workout-overview .wday.today {
   background: var(--acc-soft);
-}
-
-.gym-home .workout-overview .today-row {
-  border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--acc) 11%, var(--surface-2));
-  box-shadow: inset 0 0 0 1px var(--acc-line);
-  padding: clamp(10px, 3vw, 16px);
-}
-
-.gym-home .workout-overview .today-row .ttl {
-  font-weight: 700;
-  letter-spacing: -.025em;
 }
 
 .btn.primary, .btn.tinted, .tag.acc {
@@ -301,4 +288,150 @@ body, button, input, select, textarea {
 @media (prefers-reduced-motion: no-preference) {
   .gym-home .today-row, #tabbar button { transition: transform .16s ease-out, background-color .16s ease-out; }
   .gym-home .today-row:active, #tabbar button:not(.start):active { transform: scale(.97); }
+}
+
+/* The same accent follows the user from sign-in to the current session. */
+.account-entry, .daily-focus {
+  position: relative;
+  isolation: isolate;
+  background: var(--surface);
+  background: linear-gradient(125deg, var(--surface) 18%, color-mix(in srgb, var(--surface), var(--acc) 14%));
+  box-shadow: inset 0 0 0 1px var(--acc-line), var(--card-shadow);
+}
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  color: var(--acc-ink);
+  opacity: .32;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 96%);
+  mask-image: linear-gradient(90deg, transparent, #000 96%);
+}
+.account-entry.narrow {
+  max-width: 440px;
+  margin: 5vh auto 0;
+  padding: clamp(18px, 5vw, 40px);
+  border-radius: 32px;
+}
+.account-entry .contours { height: 32%; opacity: .19; }
+.account-entry .btn:not(.ghost) { min-height: 50px; border-radius: 18px; }
+.account-entry .btn.primary { font-weight: 650; }
+.gym-home .daily-focus { padding: 12px; border-radius: 28px; }
+.daily-focus .today-row {
+  padding: 16px 10px;
+  min-height: 122px;
+  margin: 0;
+  background: transparent;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.daily-focus .today-row > .row:first-child { flex: 1 1 165px; }
+.daily-focus .today-row > .row:last-child { margin-inline-start: auto; }
+.daily-focus .today-row .lrow-i {
+  width: 40px;
+  height: 40px;
+  font-size: 1.35rem;
+  border-radius: 14px;
+}
+.daily-focus .today-row .lbl2 {
+  font-size: var(--fs-caption);
+  letter-spacing: .08em;
+  font-weight: 650;
+  color: var(--acc-ink);
+  margin-bottom: 4px;
+}
+.daily-focus .today-row .ttl {
+  font-weight: 720;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  line-height: 1.13;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+}
+.daily-focus .today-row .ss { margin-top: 6px; }
+.daily-focus .today-row + .today-row { border-top: 1px solid var(--sep-op); }
+.daily-focus .today-row .tag { border-radius: 99px; }
+.gym-home .daily-focus .today-row .tag.acc {
+  padding: 12px 20px;
+  font-size: var(--fs-subhead);
+  box-shadow: 0 5px 18px var(--acc-soft);
+}
+.daily-focus .btn.ghost.dim {
+  background: var(--surface);
+  color: var(--label);
+  border-radius: 99px;
+  min-height: 40px;
+  font-size: var(--fs-footnote);
+}
+.gym-home .goal-caption { font-size: var(--fs-body); }
+.gym-home .goal-ring { width: 44px; height: 44px; }
+.gym-home .card .big, .tile .v { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.gym-home .chart { padding-top: 6px; }
+
+/* Shared controls, plan, exercise library and settings. */
+.hdr .iconbtn, .sp-back .icn { color: var(--acc-ink); }
+.sp-root-title, .hdr h1 { letter-spacing: -.04em; }
+.sect-b, .tile, .plan-folder {
+  box-shadow: inset 0 0 0 1px var(--sep-op), var(--card-shadow);
+}
+.sect-b .lrow { min-height: 52px; }
+.lrow-i { border-radius: 9px; }
+.lrow-t, .item .tt { letter-spacing: -.015em; font-weight: 550; }
+.search .input, .searchf .field {
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--sep-op);
+}
+.seg { border-radius: 15px; }
+.seg .seg-sel { border-radius: 13px; }
+.seg button.on { font-weight: 650; }
+.chips .chip, .lib-hdr-btns .btn { border-radius: 99px; }
+.chips .chip.on { box-shadow: inset 0 0 0 1px var(--acc-line); }
+.plan-week .plan-day, .plan-routines .plan-routine, .list .item { border-radius: 18px; }
+.item .thumb { border-radius: 13px; }
+.item .ss, .lrow-s { line-height: 1.35; }
+.plan-day .tt, .plan-routine .tt { font-weight: 650; }
+.sheet { box-shadow: inset 0 1px 0 var(--raised-line), 0 -16px 60px rgba(0,0,0,.16); }
+
+/* Statistics and active workouts. */
+.tile .l { font-weight: 550; }
+.tile .v:not(.v-sm) { font-weight: 700; }
+.stats-index, .whdr.stick { border-bottom: 1px solid var(--sep-op); }
+.whdr-title { font-weight: 700; letter-spacing: -.025em; }
+.whdr-mid .sub { font-variant-numeric: tabular-nums; }
+.wprog { height: 6px; }
+.wprog i { background: linear-gradient(90deg, var(--acc-2), var(--acc)); }
+.setrow .stp { border-radius: 12px; }
+.setrow .stp .num { font-variant-numeric: tabular-nums; font-weight: 650; }
+.setrow.done { background: var(--acc-soft); border-radius: 12px; }
+#timer { border-top: 1px solid var(--raised-line); }
+@media (min-width: 1000px) {
+  .gym-home > .daily-focus, .gym-home > .workout-overview {
+    grid-column: span 1;
+    align-self: stretch;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .gym-home > .daily-focus { padding: 20px; }
+  .daily-focus .today-row { flex: 1; }
+  .gym-home .workout-overview { padding: 18px; }
+  .hdr:not(.whdr-bar) h1, .sp-root-title { font-size: 2.5rem; }
+}
+@media (max-width: 380px) {
+  .daily-focus .today-row { padding: 10px 4px; }
+  .daily-focus .today-row .lrow-i { width: 32px; height: 32px; }
+  .daily-focus .today-row > .row:first-child { flex-basis: 140px; }
+}
+@media (hover: hover) {
+  .daily-focus .today-row:hover, .sect-b .lrow.tap:hover { background: var(--acc-soft); }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .contours { display: none; }
+  .daily-focus, .account-entry { background: var(--surface); }
 }
