@@ -1,0 +1,117 @@
+/* Visual direction inspired by GymMane: charcoal surfaces, copper accents and rounded type.
+   Existing theme and accent preferences remain available in Settings. */
+:root {
+  --bg: #0a0a0a;
+  --bg-el: #111111;
+  --surface: #1c1c1c;
+  --surface-2: #292929;
+  --surface-3: #363636;
+  --surface-raised: #292929;
+  --label: #ffffff;
+  --label-2: #a5a5a5;
+  --label-3: #747474;
+  --label-4: #505050;
+  --label-dim: #a5a5a5;
+  --sep: rgba(255, 255, 255, .19);
+  --sep-op: rgba(255, 255, 255, .11);
+  --r-sm: 10px;
+  --r: 15px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-card: 20px;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f4f0;
+  --bg-el: #fffefd;
+  --surface: #ffffff;
+  --surface-2: #ece8e3;
+  --surface-3: #e3ddd6;
+  --surface-raised: #ffffff;
+  --label: #1a1713;
+  --label-2: #5f574f;
+  --label-3: #8a8179;
+  --label-4: #b4aaa0;
+  --label-dim: #5f574f;
+  --sep: rgba(26, 23, 19, .23);
+  --sep-op: rgba(26, 23, 19, .13);
+}
+
+:root[data-accent="copper"] {
+  --acc: #d9a184;
+  --acc-2: #b98f72;
+  --acc-ink: #d9a184;
+  --on-acc: #0a0a0a;
+  --knob-ring: transparent;
+}
+
+:root[data-theme="light"][data-accent="copper"] {
+  --acc: #9e4e27;
+  --acc-2: #783a1c;
+  --acc-ink: #9e4e27;
+  --on-acc: #ffffff;
+}
+
+body, button, input, select, textarea {
+  font-family: ui-rounded, "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.card, .item, .fold-h {
+  box-shadow: inset 0 0 0 1px var(--sep-op);
+}
+
+.gym-home .hdr {
+  margin-bottom: 20px;
+}
+
+.gym-home .hdr h1 {
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.gym-home .workout-overview {
+  padding: 20px;
+  background: var(--surface);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 10%, var(--surface)), var(--surface) 65%);
+  box-shadow: inset 0 0 0 1px var(--acc-line);
+}
+
+.gym-home .workout-overview .week {
+  gap: 4px;
+  padding-block: 4px;
+}
+
+.gym-home .workout-overview .today-row {
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--acc) 12%, var(--surface-2));
+  box-shadow: inset 0 0 0 1px var(--acc-line);
+  padding: 16px;
+}
+
+.gym-home .workout-overview .today-row .ttl,
+.card-head-title {
+  font-weight: 700;
+}
+
+.btn.primary, .btn.tinted, .tag.acc {
+  border-radius: 999px;
+}
+
+#tabbar {
+  background: var(--bg-el);
+  border-top-color: var(--sep-op);
+}
+
+:root[data-theme="light"] #tabbar {
+  background: var(--bg-el);
+}
+
+#tabbar button.on .tab-ic {
+  border-radius: 999px;
+  background: var(--acc-soft);
+  box-shadow: 0 0 0 7px var(--acc-soft);
+}
+
+#tabbar button.start .cir {
+  border-radius: 20px;
+}
