@@ -528,3 +528,14 @@ body, button, input, select, textarea {
   background: var(--acc-soft);
   box-shadow: inset 0 0 0 2px var(--acc);
 }
+
+:root { --brand-copper: #d9a184; }
+:root[data-theme="light"] { --brand-copper: #9e4e27; }
+.brand-lockup .brand-lockup-mark {
+  width: 1.24em;
+  height: 1.24em;
+  vertical-align: -.27em;
+  margin-inline-end: .24em;
+  fill: currentColor;
+}
+.brand-lockup .brand-lockup-gym { color: var(--brand-copper); }

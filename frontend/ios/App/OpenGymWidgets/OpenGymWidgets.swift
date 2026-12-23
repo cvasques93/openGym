@@ -17,6 +17,7 @@ struct OpenGymWidgets: WidgetBundle {
         TodayWidget()
         StreakWidget()
         ConfigurableWidget()
+        CopperPresets().body
         WorkoutLiveActivity()
     }
 }
@@ -72,7 +73,7 @@ struct TodayWidgetView: View {
             if family == .accessoryRectangular || family == .accessoryInline {
                 Color.clear
             } else {
-                Color(UIColor.systemBackground)
+                CopperSurface()
             }
         }
     }
@@ -185,10 +186,45 @@ struct ConfigurableWidgetView: View {
         KindWidgetView(model: WidgetModel(snap: entry.snapshot, date: entry.date), kind: entry.kind, second: entry.second)
             .containerBackground(for: .widget) {
                 if family == .systemSmall || family == .systemMedium {
-                    Color(UIColor.systemBackground)
+                    CopperSurface()
                 } else {
                     Color.clear
                 }
             }
+    }
+}
+
+// Presets share the configurable widget's localized content, links and live logger.
+private struct CopperPresets: WidgetBundle {
+    var body: some Widget {
+        CopperWidget(progress: false)
+        CopperWidget(progress: true)
+    }
+}
+
+private struct CopperWidget: Widget {
+    let progress: Bool
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: progress ? "OpenGymPeak" : "OpenGymFlow", provider: SnapshotProvider()) { entry in
+            KindWidgetView(model: WidgetModel(snap: entry.snapshot, date: entry.date),
+                           kind: progress ? .volume : .next, second: progress ? .records : .week)
+                .containerBackground(for: .widget) { CopperSurface() }
+        }
+        .configurationDisplayName(Text(verbatim: progress ? "openGym · Peak" : "openGym · Flow"))
+        .description(progress ? Text("Volume and records") : Text("Next workout and this week"))
+        .supportedFamilies([.systemMedium])
+    }
+}
+
+private struct CopperSurface: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        LinearGradient(colors: dark
+            ? [Color(red: 0.19, green: 0.15, blue: 0.14), Color(red: 0.08, green: 0.09, blue: 0.11)]
+            : [Color(red: 1, green: 0.95, blue: 0.90), Color.white],
+            startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }

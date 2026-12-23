@@ -45,6 +45,9 @@ public class OpenGymWidgetConfigure extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(pad, pad, pad, dp(12));
 
+        col.addView(preset("Flow", kinds, "next", R.string.widget_kind_next, "week", R.string.widget_kind_week));
+        col.addView(preset("Peak", kinds, "volume", R.string.widget_kind_volume, "records", R.string.widget_kind_records));
+
         col.addView(heading(word(labels, "whatToShow", R.string.widget_what)));
         RadioGroup one = group(kinds, first);
         col.addView(one);
@@ -69,6 +72,22 @@ public class OpenGymWidgetConfigure extends Activity {
         // with the labels cut short (#981): nine tenths of the screen, up to a comfortable 560 dp.
         int screen = getResources().getDisplayMetrics().widthPixels;
         getWindow().setLayout(Math.min(Math.round(screen * 0.9f), dp(560)), ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    // Presets save the same two keys as the manual picker, so they remain editable.
+    private Button preset(String name, JSONObject kinds, String first, int a, String second, int b) {
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setText(name + "  ·  " + word(kinds, first, a) + " + " + word(kinds, second, b));
+        button.setMinHeight(dp(48));
+        button.setBackgroundResource(R.drawable.widget_bg);
+        button.setTextColor(getColor(R.color.widget_text));
+        button.setOnClickListener(v -> save(first, second));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(10);
+        button.setLayoutParams(params);
+        return button;
     }
 
     private void save(String first, String second) {
