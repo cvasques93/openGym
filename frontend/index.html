@@ -48,27 +48,27 @@
     }
     window.addEventListener('error', function (e) {
       var t = e && e.target;
-      if (t && t.tagName === 'SCRIPT') return fail('openGym could not start on this browser.', 'Could not load ' + (t.src || 'a script'));
+      if (t && t.tagName === 'SCRIPT') return fail('Vorza could not start on this browser.', 'Could not load ' + (t.src || 'a script'));
       if (!e || !e.message) return;
       last = e.message + (e.filename ? ' at ' + e.filename.split('/').pop() + ':' + e.lineno : '');
-      if (/SyntaxError|Unexpected|Invalid regular expression/i.test(e.message)) fail('openGym could not start on this browser.', last);
+      if (/SyntaxError|Unexpected|Invalid regular expression/i.test(e.message)) fail('Vorza could not start on this browser.', last);
     }, true);
     window.addEventListener('unhandledrejection', function (e) {
       var r = e && e.reason;
       if (r) last = String((r && r.message) || r);
     });
     setTimeout(function () {
-      fail(last ? 'openGym could not start on this browser.' : 'openGym is taking too long to start.', last);
+      fail(last ? 'Vorza could not start on this browser.' : 'Vorza is taking too long to start.', last);
     }, 10000);
   })();
 </script>
-<title>openGym</title>
+<title>Vorza</title>
 <meta name="description" content="Personal gym & body weight tracker">
 <meta name="theme-color" content="#0c0e12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="openGym">
+<meta name="apple-mobile-web-app-title" content="Vorza">
 <!-- use-credentials: browsers fetch the manifest without cookies, even same-origin; behind an auth
      proxy (Authelia, Cloudflare Access, Teleport…) that fetch is a login redirect and the Home Screen
      icon comes out generic. iOS 26 reads the icon from the manifest, so this is where it shows. -->
@@ -111,14 +111,7 @@
 </style>
 <div id="boot" aria-hidden="true">
   <svg viewBox="0 0 100 100" aria-hidden="true">
-    <g class="db" color="#d9a184" fill="currentColor">
-      <path d="M22 32 A33.287 33.287 0 0 1 78 32 M22 68 A33.287 33.287 0 0 0 78 68" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" />
-      <rect class="bar" x="29" y="46.75" width="42" height="6.5" />
-      <rect class="pl outer" x="15.3" y="40" width="7.4" height="20" rx="3.5" />
-      <rect class="pr outer" x="77.3" y="40" width="7.4" height="20" rx="3.5" />
-      <rect class="pl in" x="24.75" y="33" width="8.5" height="34" rx="4" />
-      <rect class="pr in" x="66.75" y="33" width="8.5" height="34" rx="4" />
-    </g>
+    <path class="db" fill="#d9a184" d="M14 22 L31 22 L50 58 L69 22 L86 22 L55 80 L45 80 Z M41 22 L59 22 L50 40 Z" />
   </svg>
 </div>
 <div id="root"></div>

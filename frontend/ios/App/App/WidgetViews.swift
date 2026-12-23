@@ -527,7 +527,7 @@ struct NextInlineView: View {
     }
 }
 
-// MARK: - the configurable widget ("openGym": what to show, OpenGymWidgets.swift)
+// MARK: - the configurable widget ("Vorza": what to show, OpenGymWidgets.swift)
 
 /// What the configurable widget can show. The menu's words are in OpenGymWidgets.swift (AppEnum).
 enum GymWidgetKind: String, CaseIterable, Codable {
@@ -1566,26 +1566,20 @@ struct GlanceIslandBottom: View {
 
 // MARK: - the logo
 
-/// Open ring, centered bar and paired plates on a square grid.
+/// Vorza's two facets on the launcher grid.
 struct OpenGymMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
         var mark = Path()
-        for angle in [0.0, 180.0] {
-            var ring = Path()
-            ring.addArc(center: CGPoint(x: 50, y: 50), radius: 33.287,
-                        startAngle: .degrees(angle + 32.735), endAngle: .degrees(angle + 147.265),
-                        clockwise: false)
-            mark.addPath(ring.strokedPath(StrokeStyle(lineWidth: 7, lineCap: .round)))
-        }
-        mark.addRect(CGRect(x: 29, y: 46.75, width: 42, height: 6.5))
-        for x: CGFloat in [15.3, 77.3] {
-            mark.addRoundedRect(in: CGRect(x: x, y: 40, width: 7.4, height: 20), cornerSize: CGSize(width: 3.5, height: 3.5))
-        }
-        for x: CGFloat in [24.75, 66.75] {
-            mark.addRoundedRect(in: CGRect(x: x, y: 33, width: 8.5, height: 34), cornerSize: CGSize(width: 4, height: 4))
+        let facets: [[CGPoint]] = [
+            [CGPoint(x: 14, y: 22), CGPoint(x: 31, y: 22), CGPoint(x: 50, y: 58), CGPoint(x: 69, y: 22), CGPoint(x: 86, y: 22), CGPoint(x: 55, y: 80), CGPoint(x: 45, y: 80)],
+            [CGPoint(x: 41, y: 22), CGPoint(x: 59, y: 22), CGPoint(x: 50, y: 40)]
+        ]
+        for facet in facets {
+            mark.addLines(facet)
+            mark.closeSubpath()
         }
         let s = min(rect.width, rect.height) / 76
-        return mark.applying(CGAffineTransform(a: s, b: 0, c: 0, d: s, tx: rect.midX - 50 * s, ty: rect.midY - 50 * s))
+        return mark.applying(CGAffineTransform(a: s, b: 0, c: 0, d: s, tx: rect.midX - 50 * s, ty: rect.midY - 51 * s))
     }
 }
 

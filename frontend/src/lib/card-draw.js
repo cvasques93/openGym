@@ -10,7 +10,7 @@ import { inkIn } from './accent.js'
 export const FORMATS = { story: { width: 1080, height: 1920 }, square: { width: 1080, height: 1080 } }
 export const FORMAT_IDS = Object.keys(FORMATS)
 export const STYLE_IDS = ['dark', 'light']
-export const SITE = 'opengym.ch'
+export const SITE = 'VORZA'
 
 /**
  * The colours of a card, the app's own (index.css) in a fixed light or dark look, whatever the
@@ -63,20 +63,23 @@ export function cardPalette(style, acc = BRAND.green) {
     : { bg: '#000000', surface: '#1c1c1e', tile: '#2c2c2e', label: '#ffffff', label2: '#98989f', acc: a, accText: a, sep: '#38383a', light: false }
 }
 
-// The brand mark (assets/logo/opengym-mark.svg) on its own 352×174 grid, centred on 0,0. Square
-// corners and these exact proportions: the logo is not ours to restyle per card.
-const MARK = [[-176, -14, 352, 28], [-176, -57, 36, 114], [-125, -87, 47, 174], [78, -87, 47, 174], [140, -57, 36, 114]]
-export const MARK_ASPECT = 352 / 174
-export const BRAND = { green: '#a3e635', ink: '#0c0e12', light: '#eef1f6', dark: '#12151b' }
+// Two facets, shared with BrandLogo and the launcher.
+const MARK = [[[14,22],[31,22],[50,58],[69,22],[86,22],[55,80],[45,80]],[[41,22],[59,22],[50,40]]]
+export const MARK_ASPECT = 1
+export const BRAND = { green: '#d9a184', ink: '#0d0f13', light: '#eef1f6', dark: '#12151b' }
 
-/** The logo mark, `h` high, its left edge at x, centred on y. */
 export function drawMark(ctx, x, y, h, color = BRAND.green) {
-  const s = h / 174
+  const s = h / 76
   ctx.save()
-  ctx.translate(x + 176 * s, y)
+  ctx.translate(x + h / 2, y)
   ctx.scale(s, s)
   ctx.fillStyle = color
-  for (const [rx, ry, rw, rh] of MARK) ctx.fillRect(rx, ry, rw, rh)
+  for (const facet of MARK) {
+    ctx.beginPath()
+    facet.forEach(([x, y], i) => i ? ctx.lineTo(x - 50, y - 51) : ctx.moveTo(x - 50, y - 51))
+    ctx.closePath()
+    ctx.fill()
+  }
   ctx.restore()
 }
 
@@ -122,7 +125,7 @@ export function drawBrand(ctx, { x, y, width, colors, family, size = 40, badge: 
   ctx.textAlign = 'left'
   ctx.font = `700 ${size}px ${family}`
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${(-size * 0.036).toFixed(2)}px`
-  const textW = ctx.measureText('openGym').width
+  const textW = ctx.measureText('Vorza').width
   const lockW = markH * MARK_ASPECT + gap + textW
   let lx = x
   if (badge) {
@@ -132,19 +135,12 @@ export function drawBrand(ctx, { x, y, width, colors, family, size = 40, badge: 
     ctx.fill()
     lx = x + padX
   }
-  drawMark(ctx, lx, y - size * 0.36, markH, BRAND.green)
-  let tx = lx + markH * MARK_ASPECT + gap
+  drawMark(ctx, lx, y - size * 0.36, markH, onDark ? BRAND.green : '#9e4e27')
+  const tx = lx + markH * MARK_ASPECT + gap
   ctx.fillStyle = onDark ? BRAND.light : BRAND.dark
-  ctx.fillText('open', tx, y)
-  tx += ctx.measureText('open').width
-  ctx.fillStyle = BRAND.green
-  ctx.fillText('Gym', tx, y)
+  ctx.fillText('Vorza', tx, y)
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
-  ctx.font = `600 ${Math.round(size * 0.72)}px ${family}`
-  ctx.fillStyle = colors.label2
-  ctx.textAlign = 'right'
-  ctx.fillText(SITE, x + width, y)
-  ctx.textAlign = 'left'
+
 }
 
 /** The box the lockup's badge covers for a baseline at `y` and type `size` (as drawBrand draws

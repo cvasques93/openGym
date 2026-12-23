@@ -1,4 +1,5 @@
-param([string]$Address)
+param([string]$Address, [switch]$LocalOnly)
+Remove-Item Env:VITE_DEMO -ErrorAction SilentlyContinue
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 function Invoke-GymCompose {
@@ -13,7 +14,11 @@ function Start-GymWeb {
         Invoke-GymCompose stop web
         throw 'Configuracao de login inesperada. Servidor web parado.'
     }
-    Write-Host "openGym  $env:GYM_ORIGIN"
+    $page = Invoke-WebRequest -UseBasicParsing -Uri $env:GYM_ORIGIN -TimeoutSec 15
+    if ($page.Content -notmatch '<title>Vorza</title>') {
+        throw 'O endereco nao esta servindo o Vorza. Confira a porta 8080.'
+    }
+    Write-Host "Vorza  $env:GYM_ORIGIN"
     Start-Process -FilePath $env:GYM_ORIGIN
 }
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Instale e inicie o Docker Desktop com containers Linux.' }
@@ -21,8 +26,9 @@ $private = @(Get-NetConnectionProfile | Where-Object NetworkCategory -eq 'Privat
     ForEach-Object { Get-NetIPAddress -InterfaceIndex $_.InterfaceIndex -AddressFamily IPv4 } |
     Where-Object { $_.AddressState -eq 'Preferred' -and $_.IPAddress -match '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' } |
     Select-Object -ExpandProperty IPAddress -Unique)
-if (!$Address -and $private.Count -eq 1) { $Address = $private[0] }
-if (!$Address -or $Address -notin $private) {
+if ($LocalOnly) { $Address = $null }
+if (!$LocalOnly -and !$Address -and $private.Count -eq 1) { $Address = $private[0] }
+if ($Address -and $Address -notin $private) {
     throw "Indique o IPv4 da rede privada com -Address. Enderecos encontrados: $($private -join ', ')"
 }
 $env:GYM_BIND = '127.0.0.1'
@@ -52,6 +58,11 @@ if (!(Test-GymOwner)) {
 }
 $env:GYM_FIRST = '0'
 $env:GYM_INVITES = '1'
+if (!$Address) {
+    Write-Host 'Acesso apenas neste PC. Para compartilhar no Wi-Fi, use -Address com o IPv4 da rede privada.'
+    Start-GymWeb
+    return
+}
 $env:GYM_BIND = $Address
 $env:GYM_HOST = $Address
 $env:GYM_ORIGIN = "http://$($Address):8080"

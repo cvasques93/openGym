@@ -539,3 +539,17 @@ body, button, input, select, textarea {
   fill: currentColor;
 }
 .brand-lockup .brand-lockup-gym { color: var(--brand-copper); }
+
+.vorza-login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 85svh;
+  margin-inline: auto;
+  max-width: 430px;
+  text-align: center;
+}
+.vorza-login h1 { margin: 20px auto 28px; }
+.vorza-credentials { padding: clamp(18px, 5vw, 28px); text-align: start; }
+.vorza-credentials h3 { margin-top: 0; }
+.vorza-credentials input { min-height: 48px; }

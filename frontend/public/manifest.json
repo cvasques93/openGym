@@ -1,7 +1,7 @@
 {
-  "name": "openGym",
-  "short_name": "openGym",
-  "description": "Personal gym & body weight tracker",
+  "name": "Vorza",
+  "short_name": "Vorza",
+  "description": "Treinos, evolução e recordes pessoais",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

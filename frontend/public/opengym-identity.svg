@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="610" viewBox="0 0 1040 610">
-  <title>openGym · Identidade e exemplos ilustrativos dos widgets</title>
+  <title>Vorza · Identidade e exemplos ilustrativos dos widgets</title>
   <defs>
     <linearGradient id="dark" x2="1" y2="1"><stop stop-color="#312624"/><stop offset="1" stop-color="#15171c"/></linearGradient>
     <linearGradient id="light" x2="1" y2="1"><stop stop-color="#fff3e8"/><stop offset="1" stop-color="#fff"/></linearGradient>
@@ -14,7 +14,7 @@
       <rect class="pl in" x="24.75" y="33" width="8.5" height="34" rx="4" />
       <rect class="pr in" x="66.75" y="33" width="8.5" height="34" rx="4" />
     </g></g>
-    <text x="180" y="125" font-size="64" font-weight="700" letter-spacing="-3">open<tspan fill="#d9a184">Gym</tspan></text>
+    <text x="180" y="125" font-size="64" font-weight="700" letter-spacing="-3">Vorza</text>
     <circle cx="660" cy="96" r="28" fill="#191b21" stroke="#ffffff" stroke-opacity=".15"/><text x="660" y="151" font-size="14" text-anchor="middle">#191B21</text>
     <circle cx="750" cy="96" r="28" fill="#d9a184" stroke="#ffffff" stroke-opacity=".15"/><text x="750" y="151" font-size="14" text-anchor="middle">#D9A184</text>
     <circle cx="840" cy="96" r="28" fill="#9e4e27" stroke="#ffffff" stroke-opacity=".15"/><text x="840" y="151" font-size="14" text-anchor="middle">#9E4E27</text>
