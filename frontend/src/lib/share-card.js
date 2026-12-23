@@ -1,3 +1,4 @@
+import { drawFinish, drawMetric } from './share-finish.js'
 // The workout share card, redone for 1.4.5 (Sharan's idea, Discord): four templates, your own
 // photo behind the numbers, a switch per element and three export sizes. Same three steps as
 // lib/workout-card.js, so everything that decides what goes where is testable without a canvas:
@@ -23,7 +24,8 @@ import { isoRun } from './bidi.js'
 import { workoutCardModel, wrapText, fitSize, mapColors, drawView, drawIcon, TROPHY, FLAME, FLAME_COLOR, CARD_FONT } from './workout-card.js'
 
 // 'full' (#1698): one long picture with every set, as tall as the workout (fullLayout below).
-export const SHARE_TEMPLATES = ['classic', 'photo', 'lifts', 'sticker', 'full']
+const EDITORIAL = ['poster', 'ticket', 'atlas']
+export const SHARE_TEMPLATES = ['classic', 'photo', 'lifts', 'sticker', 'full', ...EDITORIAL]
 export const SHARE_LOOKS = ['dark', 'light', 'accent']
 // Story keeps out of Instagram's own chrome: the top 250 px (the name and the progress bars) and
 // the bottom 340 px (the reply field) stay free of anything that has to be read.
@@ -250,7 +252,7 @@ function contrastOf(a, b) {
  */
 export function customPalette(base, { template = 'classic', bg = 'auto', ink = 'auto', hi = 'auto' } = {}, acc = BRAND.green) {
   const out = { ...base }
-  const own = template === 'classic' || template === 'lifts' || template === 'full'
+  const own = template === 'classic' || template === 'lifts' || template === 'full' || EDITORIAL.includes(template)
   if (own && bg === 'clear') {
     out.bg = null
     out.surface = '#101010'
@@ -291,7 +293,87 @@ export function customPalette(base, { template = 'classic', bg = 'auto', ink = '
  * weight, size)` a width in px, `map` { aspect } of one body view or null, `photo` true when a
  * photo is behind the photo template. Returns { width, height, transparent, items }.
  */
-export function layoutShareCard(model, { template = 'classic', format = 'story', show = shownElements(), measure, rtl = false, map = null, photo = false, full = null }) {
+// Compact workout overlays. Measure once in local coordinates, then place the
+// same drawing in the photo safe area or crop a transparent PNG around it.
+export const OVERLAYS = ['original', 'line', 'giant', 'grid', 'best']
+function overlayLayout(ctx, F, mode, photo, position, hasPhoto) {
+  const { width, inner, model, show, measure, rtl } = ctx
+  const items = []
+  const stats = [...ctx.stats]
+  const left = []
+  let y = 0
+  const center = { x: width / 2, anchor: 'center' }
+  const giant = mode === 'giant'
+  const put = (str, max, weight, color, align = {}) => {
+    const size = fitSize(str, inner, measure, weight, max, 24)
+    const [line] = wrapText(str, inner, s => measure(s, weight, size), 1)
+    if (line) y = textItem(ctx, items, line, y, size, weight, color, align)
+  }
+  if (show.title && model.title) put(model.title, 52, 800, 'label', giant ? center : {})
+  if (show.date && model.date) put(model.date, 28, 500, 'label2', giant ? center : {})
+  if (y) y += 28
+  const lifts = show.exercises ? model.lifts : []
+  if (mode !== 'best' && lifts.length) stats.push({ id: 'count', label: t('Exercises'), value: String(lifts.length) })
+  if (giant && stats.length) {
+    const index = stats.findIndex(s => s.id === 'volume')
+    const [main] = stats.splice(index < 0 ? 0 : index, 1)
+    put(main.value, 158, 900, 'label', { ...center, num: true, track: -.035 })
+    put(main.label, 30, 600, 'label2', center)
+    y += 24
+  }
+  if (mode === 'best' && lifts.length) {
+    const shown = lifts.slice(0, 5)
+    for (const lift of shown) {
+      const [right] = wrapText(lift.best || tn('{0} set', '{0} sets', lift.sets), inner * .44, s => measure(s, 700, 34), 1)
+      liftRow(ctx, items, y, show.prs ? lift : { ...lift, pr: false }, { size: 34, right, rightWeight: 700, rightColor: 'label' })
+      y += 52
+    }
+    if (lifts.length > shown.length) y = moreLine(ctx, items, y, lifts.length - shown.length, 26)
+    items.push({ kind: 'sep', x: PAD, y: y + 8, w: inner })
+    y += 30
+  }
+  const cols = mode === 'grid' ? 2 : 3
+  const groups = chunk(stats, cols)
+  for (const group of groups) {
+    const row = []
+    const end = statRow({ ...ctx, stats: group }, row, y, cols === 2 ? 64 : 48)
+    if (giant) {
+      // Center the last row even if it holds only one metric.
+      const pitch = (inner + 28) / group.length
+      for (const item of row) {
+        if (item.kind !== 'text') continue
+        const col = Math.round(Math.abs(item.x - ctx.start) / pitch)
+        item.x = ctx.start + ctx.dir * (col * pitch + (pitch - 28) / 2)
+        item.anchor = 'center'
+      }
+      // Centered figures use their own labels instead of inline glyphs.
+      items.push(...row.filter(i => i.kind === 'text'))
+    } else items.push(...row)
+    y = end + 18
+  }
+  const footer = streakH(ctx, 30) + (show.logo ? 78 : 0)
+  const room = (photo ? F.height - F.top - F.bottom : 1500) - y - footer
+  if (ctx.hasMap) {
+    if (room >= 176) y = mapItems(ctx, items, y, Math.min(310, room - 24)) + 24
+    else left.push('map')
+  }
+  y = streakLine(ctx, items, y, 30)
+  if (show.logo) {
+    items.push({ kind: 'brand', x: PAD, y: y + 46, w: inner, size: 32, badge: true })
+    y += 78
+  }
+  const height = photo ? F.height : Math.max(240, Math.ceil(y + 120))
+  const space = photo ? height - F.top - F.bottom - y : 0
+  const offset = photo ? F.top + Math.max(0, space) * position : 60
+  for (const item of items) item.y += offset
+  if (photo) {
+    items.unshift({ kind: 'photo', x: 0, y: 0, w: width, h: height, empty: !hasPhoto },
+      { kind: 'scrim', y: offset, h: y, w: width })
+  }
+  return { width, height, rtl, transparent: !photo, items, left }
+}
+
+export function layoutShareCard(model, { overlay = 'original', position = 1, template = 'classic', format = 'story', show = shownElements(), measure, rtl = false, map = null, photo = false, full = null }) {
   const tpl = SHARE_TEMPLATES.includes(template) ? template : 'classic'
   const F = SHARE_FORMATS[format] || SHARE_FORMATS.story
   const width = F.width
@@ -300,6 +382,9 @@ export function layoutShareCard(model, { template = 'classic', format = 'story',
   ctx.stats = model.stats.filter(s => show[s.id] !== false && !(s.id === 'prs' && !show.prs))
   ctx.hasMap = !!(map && model.levels && show.map)
   ctx.aspect = map?.aspect || 1.76
+  if ((tpl === 'photo' || tpl === 'sticker') && overlay !== 'original' && OVERLAYS.includes(overlay)) {
+    return overlayLayout(ctx, F, overlay, tpl === 'photo', Number.isFinite(position) ? clamp(position, 0, 1) : 1, photo)
+  }
   if (tpl === 'sticker') return stickerLayout(ctx)
   if (tpl === 'full') return fullLayout({ ...ctx, small: false }, full || [])
   const height = F.height
@@ -310,6 +395,7 @@ export function layoutShareCard(model, { template = 'classic', format = 'story',
   }
   items.push({ kind: 'bg', w: width, h: height })
   items.push({ kind: 'glow', x: rtl ? width * 0.1 : width * 0.9, y: F.top * 0.4, r: width * 0.95 })
+  if (EDITORIAL.includes(tpl)) return editorialLayout(ctx, items, F, tpl)
   return pageLayout(ctx, items, F, height, tpl)
 }
 
@@ -388,7 +474,7 @@ function tiles(ctx, items, y) {
   const th = tileH(ctx)
   const rows = tileRows(ctx)
   const statMax = ctx.small ? 46 : rows[0] > 2 ? 54 : 62
-  const labelSize = ctx.small ? 24 : 28
+  const labelSize = ctx.small ? 26 : 30
   let i = 0
   rows.forEach((count, r) => {
     const w = (ctx.inner - gap * (count - 1)) / count
@@ -400,7 +486,7 @@ function tiles(ctx, items, y) {
       const tx = ctx.rtl ? x + w - 28 : x + 28
       const room = w - 56
       const [label] = wrapText(s.label, room, t2 => ctx.measure(t2, 500, labelSize), 1)
-      items.push({ kind: 'text', text: label, x: tx, y: ty + 24 + labelSize, size: labelSize, weight: 500, color: 'label2' })
+      items.push({ kind: 'text', text: label, x: tx, y: ty + 20 + labelSize, size: labelSize, weight: 500, color: 'label2' })
       const ic = s.icon ? Math.round(statMax * 0.8) : 0
       const icGap = ic ? 12 : 0
       const size = fitSize(s.value, room - ic - icGap, ctx.measure, 700, statMax, 20)
@@ -453,6 +539,80 @@ function liftRow(ctx, items, y, lift, { size, right, rightColor = 'label2', righ
 
 function moreLine(ctx, items, y, n, size) {
   return textItem(ctx, items, t('and {0} more', n), y, size, 500, 'label2')
+}
+
+// Fixed-size alternatives share the same safe margins and privacy switches.
+function editorialLayout(ctx, items, F, tpl) {
+  const { width, inner, model, stats, measure, small, rtl, show } = ctx
+  const bottom = F.height - F.bottom
+  const left = []
+  const poster = tpl === 'poster'
+  const ticket = tpl === 'ticket'
+  const size = small ? 32 : 38
+  const step = size + 24
+  const limit = bottom - (show.logo ? 94 : 0) - streakH(ctx, size)
+  const lifts = show.exercises ? model.lifts : []
+  const sep = y => items.push({ kind: 'sep', x: PAD, w: inner, y })
+  const centered = { x: width / 2, anchor: 'center' }
+  let y = F.top
+  const line = (str, max, weight, color, align = {}) => {
+    const px = fitSize(str, inner, measure, weight, max)
+    const [text] = wrapText(str, inner, s => measure(s, weight, px), 1)
+    if (text) y = textItem(ctx, items, text, y, px, weight, color, align)
+  }
+  if (show.date && model.date) line(model.date, small ? 26 : 32, 500, 'label2', poster ? centered : {})
+  if (show.title && model.title) line(model.title, small ? 54 : 70, 700, 'label', poster ? centered : {})
+  y += 20
+
+  if (poster && stats.length) {
+    const lead = stats.find(s => s.id === 'volume') || stats[0]
+    line(lead.value, small ? 124 : 174, 800, 'accText', { ...centered, num: true, track: -.035 })
+    line(lead.label, 34, 600, 'label2', centered)
+    y += 32
+    const rest = { ...ctx, stats: stats.filter(s => s !== lead) }
+    y = statRow(rest, items, y, small ? 42 : 54) + 20
+  } else if (ticket) {
+    sep(y)
+    y += 12
+    for (const stat of stats) {
+      const px = fitSize(stat.value, inner * .55, measure, 700, size + 6, 22)
+      const [label] = wrapText(stat.label, inner * .4, s => measure(s, 500, size), 1)
+      const [value] = wrapText(stat.value, inner * .55, s => measure(s, 700, px), 1)
+      textItem(ctx, items, label, y + 6, size, 500, 'label2')
+      textItem(ctx, items, value, y + size + 6 - px, px, 700, 'label', { x: ctx.end, anchor: 'end', num: true })
+      y += step
+    }
+    for (let x = PAD; x + 14 <= width - PAD; x += 26) items.push({ kind: 'sep', x, y, w: 14 })
+    y += 24
+  } else if (!poster) {
+    const statSize = small ? 42 : 52
+    if (ctx.hasMap) {
+      const available = limit - y - statRowH(ctx, statSize) - 54
+      const h = Math.min(740, available - (lifts.length ? Math.min(available * .26, step * 3) : 0))
+      if (h >= 150) y = mapItems(ctx, items, y, h) + 24
+      else left.push('map')
+    }
+    y = statRow(ctx, items, y, statSize) + 22
+  }
+  if ((poster || ticket) && ctx.hasMap) {
+    const h = Math.min(440, limit - y - (lifts.length ? step * 2 : 0) - 32)
+    if (h >= 160) y = mapItems(ctx, items, y, h) + 20
+    else left.push('map')
+  }
+  const slots = Math.max(0, Math.floor((limit - y - 8) / step))
+  const count = Math.min(MAX_LIFTS, lifts.length, Math.max(0, slots - (slots < lifts.length || lifts.length > MAX_LIFTS ? 1 : 0)))
+  for (const [i, lift] of lifts.slice(0, count).entries()) {
+    if (i) sep(y - 8)
+    const raw = ticket && lift.best ? lift.best : tn('{0} set', '{0} sets', lift.sets)
+    const [right] = wrapText(raw, inner * .46, s => measure(s, 700, size), 1)
+    liftRow(ctx, items, y, show.prs ? lift : { ...lift, pr: false }, { size, right, rightWeight: 700, rightColor: 'label' })
+    y += step
+  }
+  if (lifts.length && !count) left.push('exercises')
+  else if (count < lifts.length) moreLine(ctx, items, y, lifts.length - count, 28)
+  streakLine(ctx, items, limit, size)
+  if (show.logo) items.push({ kind: 'brand', x: PAD, y: bottom, w: inner, size: small ? 34 : 40 })
+  return { width, height: F.height, rtl, transparent: false, items, left }
 }
 
 // Classic and Lifts: the page from the top of the safe area down, the logo at its bottom. Classic
@@ -526,7 +686,7 @@ function pageLayout(ctx, items, F, height, tpl) {
   if (rows > 0) {
     y += listTop
     lifts.slice(0, rows).forEach((lift, i) => {
-      if (lifted && i > 0) items.push({ kind: 'sep', x: PAD, y: y - Math.round((rowH - lh(rowSize)) / 2) - 1, w: ctx.inner })
+      if (i > 0) items.push({ kind: 'sep', x: PAD, y: y - Math.round((rowH - lh(rowSize)) / 2) - 1, w: ctx.inner })
       liftRow(ctx, items, y, lift, lifted
         ? { size: rowSize, right: lift.best || '', rightColor: lift.pr ? 'accText' : 'label', rightWeight: 700 }
         : { size: rowSize, right: tn('{0} set', '{0} sets', lift.sets) })
@@ -783,7 +943,7 @@ function fullLayout(ctx, groups) {
  * Paint a layout. `colors` from sharePalette; `map` { body, levels } as for drawWorkoutCard;
  * `photo` { image, width, height, pan, shade } with a decoded bitmap of the owner's own photo.
  */
-export function drawShareCard(ctx, layout, colors, { map = null, photo = null, family = CARD_FONT } = {}) {
+export function drawShareCard(ctx, layout, colors, { map = null, photo = null, finish = 'Flow', family = CARD_FONT } = {}) {
   const { width, height, items } = layout
   const shades = mapColors({ label: colors.label, surface: colors.surface || colors.bg || '#000000', acc: colors.onAccent ? colors.label : colors.acc })
   ctx.textBaseline = 'alphabetic'
@@ -796,7 +956,8 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         ctx.fillRect(0, 0, width, height)
         break
       case 'glow': {
-        if (!colors.glow) break
+        drawFinish(ctx, width, height, colors, finish, layout.rtl)
+        if (!colors.glow || finish === 'Pure') break
         const g = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, item.r)
         g.addColorStop(0, colors.glow)
         g.addColorStop(1, 'rgba(0, 0, 0, 0)')
@@ -818,12 +979,25 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         }
         break
       }
+      case 'scrim': {
+        const fade = 180
+        const gradient = ctx.createLinearGradient(0, item.y - fade, 0, item.y + item.h + fade)
+        const edge = fade / (item.h + 2 * fade)
+        const ink = colors.light ? '255,255,255' : '0,0,0'
+        gradient.addColorStop(0, 'rgba(' + ink + ',0)')
+        gradient.addColorStop(edge, 'rgba(' + ink + ',.63)')
+        gradient.addColorStop(1 - edge, 'rgba(' + ink + ',.63)')
+        gradient.addColorStop(1, 'rgba(' + ink + ',0)')
+        ctx.fillStyle = gradient
+        ctx.fillRect(0, item.y - fade, item.w, item.h + fade * 2)
+        break
+      }
       case 'shade': {
         const k = photo?.image ? (photo.shade ?? 0.7) : 0.6
         const g = ctx.createLinearGradient(0, item.y0, 0, item.y1)
         g.addColorStop(0, 'rgba(0, 0, 0, 0)')
-        g.addColorStop(0.35, `rgba(0, 0, 0, ${(0.45 * k).toFixed(3)})`)
-        g.addColorStop(1, `rgba(0, 0, 0, ${(0.62 + 0.3 * k).toFixed(3)})`)
+        g.addColorStop(0.35, `rgba(0, 0, 0, ${(0.55 * k).toFixed(3)})`)
+        g.addColorStop(1, `rgba(0, 0, 0, ${(0.68 + 0.28 * k).toFixed(3)})`)
         ctx.fillStyle = g
         ctx.fillRect(0, item.y0, width, item.y1 - item.y0)
         // A light scrim at the top too, so the logo of the app it is posted in stays readable.
@@ -840,9 +1014,7 @@ export function drawShareCard(ctx, layout, colors, { map = null, photo = null, f
         ctx.fill()
         break
       case 'tile':
-        ctx.fillStyle = colors.tile
-        roundRect(ctx, item.x, item.y, item.w, item.h, 32)
-        ctx.fill()
+        drawMetric(ctx, item, colors, layout.rtl, roundRect)
         break
       case 'sep':
         ctx.fillStyle = colors.sep

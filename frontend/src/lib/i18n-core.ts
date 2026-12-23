@@ -91,6 +91,7 @@ export function t(s: string, ...args: unknown[]): string {
     const forms = v
     v = (typeof args[0] === 'number' && forms[pluralCategory(args[0])]) || forms.other || forms.many || forms.one || s
   }
+  v = v.replace(/\bopenGym\b(?![./]\w)/g, 'Vorza')
   for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
   return v
 }
@@ -128,6 +129,7 @@ export function tn(one: string, other: string, n: number, ...rest: unknown[]): s
     if (form) {
       let v = form
       const args = [n, ...rest]
+      v = v.replace(/\bopenGym\b(?![./]\w)/g, 'Vorza')
       for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
       return v
     }
@@ -150,6 +152,7 @@ export function tnf(one: string, other: string, n: number, shown: unknown, ...re
     v = (n === 1 ? fromOne : (typeof forms === 'string' ? forms : null)) || (n === 1 ? one : other)
   }
   const args = [shown, ...rest]
+  v = v.replace(/\bopenGym\b(?![./]\w)/g, 'Vorza')
   for (let i = 0; i < args.length; i++) v = v.replaceAll('{' + i + '}', args[i] as string)
   return v
 }

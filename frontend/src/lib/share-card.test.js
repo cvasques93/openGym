@@ -196,3 +196,46 @@ describe('joinLines', () => {
     expect(lines.every(l => !l.startsWith('·'))).toBe(true)
   })
 })
+
+describe('additional share layouts', () => {
+  const model = shareCardModel(workout(), { unit: 'kg', nameOf })
+  model.levels = { chest: 3 }
+  const render = (template, hide = []) => layoutShareCard(model, {
+    template, measure, format: 'story', show: shownElements(hide), map: { aspect: 2 },
+  }).items
+  it('centers the poster headline and respects a hidden volume', () => {
+    expect(render('poster').some(i => i.anchor === 'center' && i.num)).toBe(true)
+    expect(render('poster', ['volume']).some(i => i.text === 'Volume')).toBe(false)
+  })
+  it('pairs receipt values with a perforated rule', () => {
+    expect(render('ticket').filter(i => i.kind === 'sep' && i.w === 14).length).toBeGreaterThan(10)
+  })
+  it('puts anatomy before the numbers and respects hidden elements', () => {
+    const items = render('atlas')
+    expect(items.filter(i => i.kind === 'map')).toHaveLength(2)
+    expect(items.findIndex(i => i.kind === 'map')).toBeLessThan(items.findIndex(i => i.num))
+    for (const tpl of ['atlas', 'ticket', 'poster']) {
+      expect(render(tpl, ['map', 'logo', 'prs']).some(i => ['map', 'brand', 'trophy'].includes(i.kind))).toBe(false)
+    }
+  })
+})
+
+describe('compact workout overlays', () => {
+  const model = shareCardModel(workout(), { unit: 'kg', nameOf })
+  for (const overlay of ['line', 'giant', 'grid', 'best']) {
+    it(overlay + ' respects hidden elements and keeps stickers transparent', () => {
+      const result = layoutShareCard(model, { template: 'sticker', overlay, measure, show: shownElements(['title', 'volume', 'logo', 'map']) })
+      expect(result.transparent).toBe(true)
+      expect(result.items.some(i => ['photo', 'scrim', 'bg', 'brand', 'map'].includes(i.kind))).toBe(false)
+      expect(result.items.some(i => i.text === model.title || i.text === 'Volume')).toBe(false)
+    })
+    it(overlay + ' moves within the safe area of a story', () => {
+      const draw = position => layoutShareCard(model, { template: 'photo', format: 'story', overlay, position, measure, photo: true })
+      const top = draw(0).items.find(i => i.kind === 'scrim')
+      const bottom = draw(1).items.find(i => i.kind === 'scrim')
+      expect(top.y).toBe(SHARE_FORMATS.story.top)
+      expect(bottom.y).toBeGreaterThan(top.y)
+      expect(bottom.y + bottom.h).toBe(SHARE_FORMATS.story.height - SHARE_FORMATS.story.bottom)
+    })
+  }
+})

@@ -110,7 +110,7 @@ struct WidgetModel {
     }
     var weekPlanned: Int { snap?.week?.planned ?? 0 }
     var streak: Int { snap?.streak ?? 0 }
-    var accent: Color { Color(hex: snap?.accent) ?? .openGymGreen }
+    var accent: Color { Color(hex: snap?.accent) ?? .openGymCopper }
     var ink: Color { Color(hex: snap?.ink) ?? .openGymInk }
     /// The set to log from the widget while a workout runs today (v1.4.5, WidgetLogger), or nil.
     var logger: WidgetLogger.Shown? { active != nil ? WidgetLogger.shown() : nil }
@@ -130,10 +130,11 @@ extension Color {
     }
 }
 
-/// The brand's colours: the green (#a3e635), what every surface falls back on until the app has
+/// The brand's colours: the copper (#d9a184), what every surface falls back on until the app has
 /// said which accent it wears (1.4.5), and the near-black (#0c0e12) that reads on it.
 extension Color {
-    static let openGymGreen = Color(red: 0xa3 / 255, green: 0xe6 / 255, blue: 0x35 / 255)
+    static let openGymCopper = Color(red: 0xd9 / 255, green: 0xa1 / 255, blue: 0x84 / 255)
+    static let openGymGreen = openGymCopper // Compatibility with existing extension callers.
     static let openGymInk = Color(red: 0x0c / 255, green: 0x0e / 255, blue: 0x12 / 255)
 }
 
@@ -526,7 +527,7 @@ struct NextInlineView: View {
     }
 }
 
-// MARK: - the configurable widget ("openGym": what to show, OpenGymWidgets.swift)
+// MARK: - the configurable widget ("Vorza": what to show, OpenGymWidgets.swift)
 
 /// What the configurable widget can show. The menu's words are in OpenGymWidgets.swift (AppEnum).
 enum GymWidgetKind: String, CaseIterable, Codable {
@@ -778,7 +779,7 @@ struct LiveRest: View {
     var align: TextAlignment = .trailing
 
     var body: some View {
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         // A hold (or its count-in) comes first: it is what is happening now.
         if let range = state.holdRange {
             Text(timerInterval: range, countsDown: true)
@@ -841,7 +842,7 @@ struct LiveDoneButton: View {
             }
         }
         .buttonStyle(.borderedProminent)
-        .tint(Color(hex: attributes.accent) ?? .openGymGreen)
+        .tint(Color(hex: attributes.accent) ?? .openGymCopper)
         .accessibilityLabel(Text(attributes.labels.done))
         .accessibilityHint(Text([cur.exName, cur.setLine].filter { !$0.isEmpty }.joined(separator: ", ")))
     }
@@ -855,7 +856,7 @@ struct LiveSecondaryButton: View {
     let state: WorkoutActivityAttributes.ContentState
 
     var body: some View {
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         if state.holding && state.auto == true {
             Button(intent: StopAutoIntent(wid: attributes.wid)) {
                 Image(systemName: "stop.fill").font(.subheadline.weight(.semibold))
@@ -888,7 +889,7 @@ struct LiveLockView: View {
     let state: WorkoutActivityAttributes.ContentState
 
     var body: some View {
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -930,7 +931,7 @@ struct LiveCompactTrailing: View {
             LiveRest(attributes: attributes, state: state, font: .caption).frame(width: 46)
         } else {
             Text("\(state.done)/\(state.total)").font(.caption.weight(.bold)).monospacedDigit()
-                .foregroundStyle(Color(hex: attributes.accent) ?? .openGymGreen)
+                .foregroundStyle(Color(hex: attributes.accent) ?? .openGymCopper)
         }
     }
 }
@@ -945,7 +946,7 @@ struct LiveMinimal: View {
             Text(timerInterval: range, countsDown: true, showsHours: false)
                 .font(.caption2.weight(.bold)).monospacedDigit()
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color(hex: attributes.accent) ?? .openGymGreen)
+                .foregroundStyle(Color(hex: attributes.accent) ?? .openGymCopper)
                 .frame(width: 34)
         } else {
             OpenGymMark()
@@ -1035,7 +1036,7 @@ struct LiveButtonsView: View {
     var logWords: Bool = true
 
     var body: some View {
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         HStack(spacing: 8) {
             if state.holding && state.auto == true {
                 Button(intent: StopAutoIntent(wid: attributes.wid)) { Image(systemName: "stop.fill") }
@@ -1331,7 +1332,7 @@ struct GlanceSteps: View {
     }
 
     private func row(withSub: Bool) -> some View {
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         return HStack(spacing: 6) {
             ForEach(steps, id: \.self) { s in
                 if s.f == "r" && steps.count > 1 {
@@ -1379,7 +1380,7 @@ struct GlanceLockView: View {
 
     var body: some View {
         let g = GlanceModel(attributes, state, room: 4)
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         VStack(alignment: .leading, spacing: 6) {
             if g.timed {
                 HStack(alignment: .center, spacing: 14) {
@@ -1479,7 +1480,7 @@ struct GlanceCompactTrailing: View {
     let state: WorkoutActivityAttributes.ContentState
 
     var body: some View {
-        let accent = Color(hex: attributes.accent) ?? .openGymGreen
+        let accent = Color(hex: attributes.accent) ?? .openGymCopper
         if state.holding || state.resting {
             LiveRest(attributes: attributes, state: state, font: .caption).frame(maxWidth: 52)
         } else if let c = state.cur, !c.short.isEmpty {
@@ -1565,29 +1566,31 @@ struct GlanceIslandBottom: View {
 
 // MARK: - the logo
 
-/// openGym's logo mark (assets/logo/opengym-mark.svg): five plain rectangles on a 352 x 174 grid,
-/// square corners. Where the app shows who it is (the Dynamic Island, an empty widget), not an SF Symbol.
+/// Vorza's two facets on the launcher grid.
 struct OpenGymMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let boxes: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
-            (0, 73, 352, 28), (0, 30, 36, 114), (51, 0, 47, 174), (254, 0, 47, 174), (316, 30, 36, 114),
+        var mark = Path()
+        let facets: [[CGPoint]] = [
+            [CGPoint(x: 14, y: 22), CGPoint(x: 31, y: 22), CGPoint(x: 50, y: 58), CGPoint(x: 69, y: 22), CGPoint(x: 86, y: 22), CGPoint(x: 55, y: 80), CGPoint(x: 45, y: 80)],
+            [CGPoint(x: 41, y: 22), CGPoint(x: 59, y: 22), CGPoint(x: 50, y: 40)]
         ]
-        let scale = min(rect.width / 352, rect.height / 174)
-        let ox = rect.midX - 176 * scale, oy = rect.midY - 87 * scale
-        var p = Path()
-        for (x, y, w, h) in boxes { p.addRect(CGRect(x: ox + x * scale, y: oy + y * scale, width: w * scale, height: h * scale)) }
-        return p
+        for facet in facets {
+            mark.addLines(facet)
+            mark.closeSubpath()
+        }
+        let s = min(rect.width, rect.height) / 76
+        return mark.applying(CGAffineTransform(a: s, b: 0, c: 0, d: s, tx: rect.midX - 50 * s, ty: rect.midY - 51 * s))
     }
 }
 
-/// The mark in brand green (#A3E635), `width` points wide. The logo's colour, never the accent.
 struct OpenGymMark: View {
     var width: CGFloat = 20
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         OpenGymMarkShape()
-            .fill(Color(red: 163 / 255, green: 230 / 255, blue: 53 / 255))
-            .frame(width: width, height: width * 174 / 352)
+            .fill(scheme == .dark ? Color.openGymCopper : Color(red: 0.62, green: 0.31, blue: 0.15))
+            .frame(width: width, height: width)
             .accessibilityHidden(true)
     }
 }

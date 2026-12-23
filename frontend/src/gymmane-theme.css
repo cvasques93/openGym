@@ -1,0 +1,555 @@
+/* openGym visual theme — inspired by the restrained materials and typography of iOS. */
+:root {
+  --bg: #0c0d11;
+  --bg-el: #17181b;
+  --surface: #191b21;
+  --surface-2: #292c31;
+  --surface-3: #35383e;
+  --surface-raised: #292c31;
+  --label: #f7f7f8;
+  --label-2: #a9acb4;
+  --label-3: #777b85;
+  --label-4: #51545c;
+  --label-dim: #a9acb4;
+  --sep: rgba(255, 255, 255, .19);
+  --sep-op: rgba(255, 255, 255, .10);
+  --raised-line: rgba(255, 255, 255, .12);
+  --r-sm: 11px;
+  --r: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-card: 24px;
+  --glass: #25272c;
+  --card-shadow: 0 8px 24px -14px rgba(0, 0, 0, .8);
+}
+
+:root[data-theme="light"] {
+  --bg: #f4f3f1;
+  --bg-el: #fafafd;
+  --surface: #ffffff;
+  --surface-2: #f0f0f5;
+  --surface-3: #e4e4eb;
+  --surface-raised: #ffffff;
+  --label: #19191d;
+  --label-2: #555760;
+  --label-3: #777984;
+  --label-4: #a3a5ae;
+  --label-dim: #555760;
+  --sep: rgba(60, 60, 67, .24);
+  --sep-op: rgba(60, 60, 67, .12);
+  --raised-line: rgba(60, 60, 67, .12);
+  --glass: #fafafd;
+  --card-shadow: 0 8px 24px -16px rgba(33, 35, 51, .28);
+}
+
+:root[data-accent="copper"] {
+  --acc: #d9a184;
+  --acc-2: #b98f72;
+  --acc-ink: #d9a184;
+  --on-acc: #0a0a0a;
+  --knob-ring: transparent;
+}
+
+:root[data-theme="light"][data-accent="copper"] {
+  --acc: #9e4e27;
+  --acc-2: #783a1c;
+  --acc-ink: #9e4e27;
+  --on-acc: #ffffff;
+}
+
+body, button, input, select, textarea {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.hdr h1, .gym-home .big {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+
+.hdr .sub {
+  color: var(--label-2);
+  letter-spacing: -.01em;
+}
+
+.card, .item, .fold-h {
+  box-shadow: inset 0 0 0 1px var(--sep-op), var(--card-shadow);
+}
+
+.card-head-title {
+  font-weight: 650;
+  letter-spacing: -.018em;
+}
+
+.gym-home .hdr {
+  margin-bottom: 24px;
+  align-items: center;
+}
+
+.gym-home .hdr h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+.gym-home .hdr > .iconbtn {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--sep-op);
+}
+
+.gym-home .workout-overview {
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--sep-op), var(--card-shadow);
+}
+
+.gym-home .workout-overview .week {
+  gap: 4px;
+  padding-block: 4px;
+}
+
+.gym-home .workout-overview .wday.today {
+  background: var(--acc-soft);
+}
+
+.btn.primary, .btn.tinted, .tag.acc {
+  border-radius: 999px;
+}
+
+.btn.primary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+/* Floating glass capsule. Keep the opaque material where blur is unavailable. */
+#tabbar {
+  --dock-tint: rgba(27, 29, 35, .58);
+  --dock-edge: rgba(255, 255, 255, .19);
+  --dock-glint: rgba(255, 255, 255, .28);
+  --dock-shadow: rgba(0, 0, 0, .48);
+  --dock-sheen: linear-gradient(165deg, rgba(255,255,255,.13), transparent 46%, rgba(255,255,255,.04));
+  inset-inline: auto;
+  left: 50%;
+  bottom: calc(10px + var(--sab, 0px));
+  width: min(520px, calc(100% - 24px));
+  transform: translateX(-50%);
+  padding: 6px 9px;
+  align-items: stretch;
+  border: 1px solid var(--dock-edge);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--dock-glint), inset 0 -1px 0 var(--sep-op),
+              0 10px 28px -6px var(--dock-shadow);
+}
+
+:root[data-theme="light"] #tabbar {
+  --dock-tint: rgba(250, 251, 255, .64);
+  --dock-edge: rgba(255, 255, 255, .82);
+  --dock-glint: white;
+  --dock-shadow: rgba(30, 41, 65, .24);
+}
+
+#tabbar, :root[data-theme="light"] #tabbar {
+  background: var(--glass);
+}
+
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  #tabbar, :root[data-theme="light"] #tabbar {
+    background: var(--dock-sheen), var(--dock-tint);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+  }
+}
+
+#tabbar button {
+  min-width: 0;
+  min-height: 52px;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 0;
+  font-weight: 600;
+  border-radius: 999px;
+}
+#tabbar button.on:not(.start) {
+  background: var(--acc-soft);
+  box-shadow: inset 0 1px 0 var(--dock-glint), inset 0 0 0 1px var(--sep-op);
+}
+#tabbar .tab-ic {
+  width: 36px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+#tabbar button.start { margin-top: 0; }
+#tabbar button.start .cir {
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--dock-glint);
+}
+#tabbar button.start .cir .icn { font-size: 1.25rem; }
+#tabbar button > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #tabbar, :root[data-theme="light"] #tabbar {
+    background: var(--glass);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --sep-op: rgba(255, 255, 255, .4); --label-2: #d4d4dc; }
+  :root[data-theme="light"] { --sep-op: rgba(26, 26, 32, .4); --label-2: #373740; }
+}
+
+@media (min-width: 1000px) {
+  .gym-home.narrow {
+    max-width: 920px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .gym-home > * { grid-column: 1 / -1; min-width: 0; }
+  .gym-home > .arr, .gym-home > .fold { grid-column: auto; }
+  .gym-home > .arr:empty { display: none; }
+  .gym-home > .hdr, .gym-home > .workout-overview,
+  .gym-home > .arr > .card, .gym-home > .fold { margin: 0; }
+}
+
+/* The date precedes the large title, with the action aligned to the title. */
+.gym-home .hdr > div:first-of-type { display: flex; flex-direction: column; min-width: 0; }
+.gym-home .hdr .sub {
+  order: -1;
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  margin: 0 0 5px;
+  letter-spacing: .02em;
+}
+.gym-home .hdr .sub::first-letter { text-transform: uppercase; }
+.gym-home .hdr > .iconbtn { width: 42px; height: 42px; }
+.gym-home .wkleft {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 14px;
+  margin: 0 0 12px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--sep-op);
+  color: var(--label);
+}
+.goal-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  color: var(--acc-ink);
+}
+.goal-ring svg:first-child { position: absolute; width: 100%; height: 100%; }
+.goal-ring .icn { font-size: 1.3rem; }
+.goal-caption { font-size: var(--fs-title3); font-weight: 650; letter-spacing: -.025em; line-height: 1.2; }
+.week-controls { gap: 8px; margin-bottom: 6px; }
+.week-controls .iconbtn { background: var(--surface-2); color: var(--label); }
+.week-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--label);
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+}
+.week-title .icn { font-size: .75rem; color: var(--acc-ink); }
+.gym-home .wday { min-width: 0; border-radius: 16px; }
+.gym-home .wday .num {
+  display: grid;
+  place-items: center;
+  width: min(100%, 31px);
+  min-height: 31px;
+  margin: 4px auto;
+  font-weight: 600;
+  border-radius: 50%;
+}
+.gym-home .wday[data-trained]:not(.today) .num {
+  box-shadow: inset 0 0 0 2px var(--acc);
+  color: var(--acc-ink);
+}
+.gym-home .today-row .tag.acc {
+  padding: 8px 14px;
+  font-weight: 650;
+  color: var(--on-acc);
+  background: var(--acc);
+}
+@media (max-width: 380px) {
+  .gym-home .workout-overview { padding-inline: 12px; }
+  .gym-home .workout-overview .week { gap: 1px; }
+  .gym-home .today-row .tag.acc { padding: 6px 9px; }
+  #tabbar { width: calc(100% - 12px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gym-home .today-row, #tabbar button { transition: transform .16s ease-out, background-color .16s ease-out; }
+  .gym-home .today-row:active, #tabbar button:not(.start):active { transform: scale(.97); }
+}
+
+/* The same accent follows the user from sign-in to the current session. */
+.account-entry, .daily-focus {
+  position: relative;
+  isolation: isolate;
+  background: var(--surface);
+  background: linear-gradient(125deg, var(--surface) 18%, color-mix(in srgb, var(--surface), var(--acc) 14%));
+  box-shadow: inset 0 0 0 1px var(--acc-line), var(--card-shadow);
+}
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  color: var(--acc-ink);
+  opacity: .32;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 96%);
+  mask-image: linear-gradient(90deg, transparent, #000 96%);
+}
+.account-entry.narrow {
+  max-width: 440px;
+  margin: 5vh auto 0;
+  padding: clamp(18px, 5vw, 40px);
+  border-radius: 32px;
+}
+.account-entry .contours { height: 32%; opacity: .19; }
+.account-entry .btn:not(.ghost) { min-height: 50px; border-radius: 18px; }
+.account-entry .btn.primary { font-weight: 650; }
+.gym-home .daily-focus { padding: 12px; border-radius: 28px; }
+.daily-focus .today-row {
+  padding: 16px 10px;
+  min-height: 122px;
+  margin: 0;
+  background: transparent;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.daily-focus .today-row > .row:first-child { flex: 1 1 165px; }
+.daily-focus .today-row > .row:last-child { margin-inline-start: auto; }
+.daily-focus .today-row .lrow-i {
+  width: 40px;
+  height: 40px;
+  font-size: 1.35rem;
+  border-radius: 14px;
+}
+.daily-focus .today-row .lbl2 {
+  font-size: var(--fs-caption);
+  letter-spacing: .08em;
+  font-weight: 650;
+  color: var(--acc-ink);
+  margin-bottom: 4px;
+}
+.daily-focus .today-row .ttl {
+  font-weight: 720;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  line-height: 1.13;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+}
+.daily-focus .today-row .ss { margin-top: 6px; }
+.daily-focus .today-row + .today-row { border-top: 1px solid var(--sep-op); }
+.daily-focus .today-row .tag { border-radius: 99px; }
+.gym-home .daily-focus .today-row .tag.acc {
+  padding: 12px 20px;
+  font-size: var(--fs-subhead);
+  box-shadow: 0 5px 18px var(--acc-soft);
+}
+.daily-focus .btn.ghost.dim {
+  background: var(--surface);
+  color: var(--label);
+  border-radius: 99px;
+  min-height: 40px;
+  font-size: var(--fs-footnote);
+}
+.gym-home .goal-caption { font-size: var(--fs-body); }
+.gym-home .goal-ring { width: 44px; height: 44px; }
+.gym-home .card .big, .tile .v { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.gym-home .chart { padding-top: 6px; }
+
+/* Shared controls, plan, exercise library and settings. */
+.hdr .iconbtn, .sp-back .icn { color: var(--acc-ink); }
+.sp-root-title, .hdr h1 { letter-spacing: -.04em; }
+.sect-b, .tile, .plan-folder {
+  box-shadow: inset 0 0 0 1px var(--sep-op), var(--card-shadow);
+}
+.sect-b .lrow { min-height: 52px; }
+.lrow-i { border-radius: 9px; }
+.lrow-t, .item .tt { letter-spacing: -.015em; font-weight: 550; }
+.search .input, .searchf .field {
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--sep-op);
+}
+.seg { border-radius: 15px; }
+.seg .seg-sel { border-radius: 13px; }
+.seg button.on { font-weight: 650; }
+.chips .chip, .lib-hdr-btns .btn { border-radius: 99px; }
+.chips .chip.on { box-shadow: inset 0 0 0 1px var(--acc-line); }
+.plan-week .plan-day, .plan-routines .plan-routine, .list .item { border-radius: 18px; }
+.item .thumb { border-radius: 13px; }
+.item .ss, .lrow-s { line-height: 1.35; }
+.plan-day .tt, .plan-routine .tt { font-weight: 650; }
+.sheet { box-shadow: inset 0 1px 0 var(--raised-line), 0 -16px 60px rgba(0,0,0,.16); }
+
+/* Statistics and active workouts. */
+.tile .l { font-weight: 550; }
+.tile .v:not(.v-sm) { font-weight: 700; }
+.stats-index, .whdr.stick { border-bottom: 1px solid var(--sep-op); }
+.whdr-title { font-weight: 700; letter-spacing: -.025em; }
+.whdr-mid .sub { font-variant-numeric: tabular-nums; }
+.wprog { height: 6px; }
+.wprog i { background: linear-gradient(90deg, var(--acc-2), var(--acc)); }
+.setrow .stp { border-radius: 12px; }
+.setrow .stp .num { font-variant-numeric: tabular-nums; font-weight: 650; }
+.setrow.done { background: var(--acc-soft); border-radius: 12px; }
+#timer { border-top: 1px solid var(--raised-line); }
+@media (min-width: 1000px) {
+  .gym-home > .daily-focus, .gym-home > .workout-overview {
+    grid-column: span 1;
+    align-self: stretch;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .gym-home > .daily-focus { padding: 20px; }
+  .daily-focus .today-row { flex: 1; }
+  .gym-home .workout-overview { padding: 18px; }
+  .hdr:not(.whdr-bar) h1, .sp-root-title { font-size: 2.5rem; }
+}
+@media (max-width: 380px) {
+  .daily-focus .today-row { padding: 10px 4px; }
+  .daily-focus .today-row .lrow-i { width: 32px; height: 32px; }
+  .daily-focus .today-row > .row:first-child { flex-basis: 140px; }
+}
+@media (hover: hover) {
+  .daily-focus .today-row:hover, .sect-b .lrow.tap:hover { background: var(--acc-soft); }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .contours { display: none; }
+  .daily-focus, .account-entry { background: var(--surface); }
+}
+
+/* Share sheet. Keep the thumbnail controls independent of the exported canvas. */
+.share-finishes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.share-finishes button {
+  padding: 5px 5px 9px;
+  background: var(--surface-2);
+  color: var(--label-2);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--sep-op);
+}
+.share-finishes button[aria-pressed="true"] {
+  color: var(--acc-ink);
+  background: var(--acc-soft);
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.share-finishes svg {
+  display: block;
+  width: 100%;
+  height: 42px;
+  margin-bottom: 6px;
+  background: var(--surface);
+  border-radius: 12px;
+}
+.sharew-stage:not(.is-sticker):not(.is-clear) .sharew-canvas {
+  box-shadow: 0 8px 24px rgba(0,0,0,.22), 0 0 0 1px var(--sep-op);
+}
+.sharew-actions .btn { border-radius: 99px; min-height: 48px; }
+
+.share-layouts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-block: 12px 16px;
+}
+.share-layouts button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 3px;
+  border-radius: 16px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--label-2);
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+}
+.share-layouts svg { width: 24px; height: 24px; }
+.share-layouts button[aria-pressed="true"] {
+  color: var(--acc-ink);
+  background: var(--acc-soft);
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+@media (max-width: 350px) {
+  .share-layouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .share-layouts button { flex-direction: row; }
+}
+
+.overlay-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 3px 10px;
+}
+.overlay-strip button {
+  flex: 1 0 74px;
+  scroll-snap-align: start;
+  padding: 6px 4px 9px;
+  border-radius: 16px;
+  color: var(--label-2);
+  background: var(--surface-2);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+.overlay-strip svg {
+  display: block;
+  width: 56px;
+  margin: 0 auto 4px;
+}
+.overlay-strip button[aria-pressed=true] {
+  color: var(--acc-ink);
+  background: var(--acc-soft);
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+
+:root { --brand-copper: #d9a184; }
+:root[data-theme="light"] { --brand-copper: #9e4e27; }
+.brand-lockup .brand-lockup-mark {
+  width: 1.24em;
+  height: 1.24em;
+  vertical-align: -.27em;
+  margin-inline-end: .24em;
+  fill: currentColor;
+}
+.brand-lockup .brand-lockup-gym { color: var(--brand-copper); }
+
+.vorza-login {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 85svh;
+  margin-inline: auto;
+  max-width: 430px;
+  text-align: center;
+}
+.vorza-login h1 { margin: 20px auto 28px; }
+.vorza-credentials { padding: clamp(18px, 5vw, 28px); text-align: start; }
+.vorza-credentials h3 { margin-top: 0; }
+.vorza-credentials input { min-height: 48px; }
